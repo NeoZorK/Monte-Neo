@@ -44,7 +44,7 @@ arguments are those of `verify_strategy` (`model=`, `n_trials=`, `claim=`, ...).
 | `from_backtesting_py(stats, ohlcv)` | `stats` of `Backtest.run()` | sign of the running size | open | the real framework |
 | `from_bt(result, ohlcv)` | `result.get_security_weights()` of one security | the weights | (close: weight on `t` is decided at `t`) | the real framework |
 | `from_nautilus(engine, ohlcv)` | `BacktestEngine`, or `generate_order_fills_report()` | sign of the running quantity | close (`fill_at="close"`) | the real framework |
-| `from_zipline(tx, ohlcv)` | flat list of `{dt, amount}` | sign of the running amount | open, on the session date | the real framework |
+| `from_zipline(tx, ohlcv)` | flat list of `{dt, amount}` | sign of the running amount | open, on the session date | unit tests only (the real framework is no longer installed: its `tables` dependency has an unpatched RCE advisory) |
 | `from_freqtrade(trades, ohlcv)` | trades of one pair: `open_date`, `close_date`, `is_short` | +1 / -1 while a trade is open | open | fake trade tables only |
 | `from_lean(events, ohlcv)` | order events: `time`, `fillQuantity`, `status` | sign of the running fill quantity | open | fake events only |
 | `from_fills(fills, ohlcv, fill_at=)` | `timestamp`, signed `quantity` | sign of the running quantity | your choice | unit tests |

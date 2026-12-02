@@ -7,6 +7,10 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 Maintenance mode: bug fixes and calibration updates only.
 
+### Security
+
+- Removed `zipline-reloaded` from the test-only `scripts/requirements/frameworks` lock file, which dropped its `tables` (PyTables) dependency with an unpatched remote-code-execution advisory (Dependabot alerts 211 and 212). `from_zipline` is unchanged and covered by unit tests; the real-framework test now skips.
+
 ## [v0.57.1] — 2026-11-26
 
 Maintenance release: fixes found by the post-release check of v0.57.0 (a clean install from PyPI that ran every command).
