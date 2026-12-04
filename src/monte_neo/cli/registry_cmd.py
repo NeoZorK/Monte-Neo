@@ -37,7 +37,7 @@ def _parser() -> argparse.ArgumentParser:
     im = sub.add_parser("import", help="download one strategy and check its hashes against the index and the ledger")
     im.add_argument("id")
     im.add_argument("--dir", default=None, help="target folder (default ./strategies/ID)")
-    tr = sub.add_parser("try", help="re-run the verification on public Binance data")
+    tr = sub.add_parser("try", help="re-run the verification on public data (any record of the registry)")
     tr.add_argument("id")
     tr.add_argument("--dir", default=None, help="folder of the import (default ./strategies/ID)")
     tr.add_argument("--start", default=None, help="first day, YYYY-MM-DD (default: the record's data.start)")
@@ -162,10 +162,15 @@ def _try(a: argparse.Namespace) -> int:
     code_sha = (spec.get("code") or {}).get("sha256")
     if code_sha and client.sha256_hex((dest / "strategy.py").read_bytes()) != code_sha:
         raise client.RegistryError(f"{dest / 'strategy.py'} no longer matches the SHA-256 in spec.json: it was changed after the import. Import it again into a new --dir.", 3)
+    if not spec.get("try"):  # any other record: the registry's own reproduction pipeline (all asset classes, baskets, perpetuals)
+        from monte_neo.registry import pipeline
+
+        source = client.resolve_source(a.registry)
+        return pipeline.run(a.id, dest, source, client.load_index(source))
     data = spec.get("data") or {}
     symbols = data.get("symbols") or []
     if len(symbols) != 1:
-        raise client.RegistryError(f"{a.id} uses {len(symbols)} symbols: multi-symbol records are not supported yet", 2)
+        raise client.RegistryError(f"{a.id} uses {len(symbols)} symbols: a record with a try section must name exactly one symbol", 2)
     vp = (spec.get("try") or {}).get("verify")
     if not vp:
         raise client.RegistryError(f"{a.id} has no try.verify settings in its spec", 2)

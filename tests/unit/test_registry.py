@@ -168,7 +168,7 @@ def test_try_multi_symbol_not_supported(reg: Path, tmp_path: Path, capsys: pytes
     spec["data"]["symbols"] = ["BTCUSDT", "ETHUSDT"]
     p.write_text(json.dumps(spec))
     assert registry_cmd.main(["try", "T-001", "--dir", str(tmp_path / "m")]) == 2
-    assert "not supported yet" in capsys.readouterr().err
+    assert "exactly one symbol" in capsys.readouterr().err
 
 
 def test_try_refuses_changed_code(reg: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

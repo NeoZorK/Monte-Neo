@@ -7,6 +7,18 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 Maintenance mode: bug fixes and calibration updates only.
 
+## [v0.58.0] — 2026-12-04
+
+### Added
+
+- `monte-neo registry try <id>` re-runs **any** record of the open strategy catalog
+  ([trading-strategy-registry](https://github.com/Protocolith/trading-strategy-registry), 169 strategies on ETFs and crypto):
+  baskets, cross-sectional ideas and perpetual books too, not only single-symbol Binance spot records. It downloads the
+  registry's reproduction pipeline listed in `index.json` (every file checked against its SHA-256), runs it on the imported
+  strategy (checked against the index and the ledger) and prints the record's verdict, ARL and Sharpe next to the reproduced
+  ones. Market data is cached in `$REGISTRY_CACHE` (default `~/.cache/trading-strategy-registry`). Needs `monte-neo[parquet]`.
+  Records with a `try` section (for example MN-TSM-CRY-002) keep the single-symbol path and the deploy command.
+
 ### Security
 
 - Removed `zipline-reloaded` from the test-only `scripts/requirements/frameworks` lock file, which dropped its `tables` (PyTables) dependency with an unpatched remote-code-execution advisory (Dependabot alerts 211 and 212). `from_zipline` is unchanged and covered by unit tests; the real-framework test now skips.
