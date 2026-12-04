@@ -5,9 +5,19 @@ with their evaluation: verdict, ARL, the gate they faced, and a hash-chained led
 `monte-neo registry` lets you **import** one, **try it yourself** (re-run the verification on public data), and **deploy it
 locally** with [`monte-neo deploy`](deploy.md). You do not have to trust the registry's numbers; you can reproduce them.
 
-The registry is an open catalog of 169 strategies (ETFs and crypto) with full code under MIT and a leaderboard. Every
-entry re-runs from public data with one command, `uv run tools/reproduce.py <id>`, in a clone of the registry. The
-`monte-neo registry` commands below cover single-asset Binance spot records such as MN-TSM-CRY-002.
+The registry is an open catalog of 169 strategies (ETFs and crypto) with full code under MIT and a leaderboard. Since
+v0.58.0 every one of them re-runs with one command:
+
+```bash
+pip install "monte-neo[parquet]"
+monte-neo registry try MN-MR-ETF-009     # import (hashes checked against the ledger), download public data, re-run, compare
+```
+
+For a record without a `try` section, Monte-Neo downloads the registry's reproduction pipeline listed in its `index.json`
+(each file checked against its SHA-256), runs it on the imported strategy and prints the record's verdict, ARL and Sharpe
+next to yours. The market data is cached in `$REGISTRY_CACHE` (default `~/.cache/trading-strategy-registry`); a crypto
+strategy over the wide universe downloads several hundred coins the first time. Single-symbol Binance spot records such as
+MN-TSM-CRY-002 keep the path below, which also writes a certificate for `monte-neo deploy`.
 
 ## 1. Install
 

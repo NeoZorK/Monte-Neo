@@ -1,4 +1,4 @@
-# Monte-Neo v0.57.1
+# Monte-Neo v0.58.0
 
 A simplified guide to the Monte-Neo file structure.
 
@@ -54,7 +54,8 @@ A simplified guide to the Monte-Neo file structure.
 - docs/guides/fast-evidence.md - replication on markets outside the search, walk-forward gate of the parameter family, sequential forward test, honest horizons
 - docs/guides/catalog-tools.md - `catalog compat` (venues and connectors from the requirements) and `catalog novelty` (correlation and marginal Sharpe to a catalog)
 - docs/guides/deploy.md - `monte-neo deploy`: forward record of a verified strategy on the Binance spot demo testnet, evidence journal, dashboard, anchors
-- docs/guides/registry.md - `monte-neo registry`: list, show, import (hashes checked against the Protocolith ledger) and try a public strategy, then deploy it
+- docs/guides/registry.md - `monte-neo registry`: list, show, import (hashes checked against the Protocolith ledger) and try any public strategy, then deploy it
+- src/monte_neo/registry/client.py, trial.py, pipeline.py - registry index, hash and ledger checks, single-symbol try, and `try` for any record with the registry's hash-checked reproduction pipeline
 - docs/guides/arrival-time.md - Latency audit guide: arrival look-ahead, the delay where the profit vanishes, latency Monte Carlo, recorder, limits
 - docs/marketing/launch-kit.md - Ready-to-post launch texts, GitHub About text, catalogue entries
 - docs/marketing/article-six-ways.md - Article draft: six ways an agent's backtest lies
