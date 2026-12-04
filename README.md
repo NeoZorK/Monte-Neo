@@ -72,6 +72,7 @@ Where to go next:
 - **How ready is the evidence:** the [Alpha Readiness Level](https://neozork.github.io/Monte-Neo/guides/arl/) (ARL 1 to 9 and depth 0 to 4), devised by Rostyslav Shcherbyna, author of Monte-Neo; provisional rules.
 - **Search without fooling yourself:** [`monte-neo research`](https://neozork.github.io/Monte-Neo/guides/research/).
 - **See what was verified, and what failed:** the [Hall of Fame](https://neozork.github.io/Monte-Neo/hall-of-fame/) and the [catalog results](https://github.com/NeoZorK/Monte-Neo/blob/main/docs/catalog/RESULTS.md).
+- **An open catalog of 169 strategies, verified by Monte-Neo:** the [trading-strategy registry](https://github.com/Protocolith/trading-strategy-registry): full code (MIT), verdict and ARL for each, failures included; any of them re-runs from public data with one command.
 - **Limits:** [what is not covered](https://neozork.github.io/Monte-Neo/guides/coverage-limits/). Not investment advice.
 
 
@@ -453,9 +454,12 @@ See the [example reports](https://neozork.github.io/Monte-Neo/gallery/).
 
 ## Try a public strategy, then run it on a demo testnet
 
-The [trading-strategy registry](https://github.com/Protocolith/trading-strategy-registry) publishes strategies with
-their pre-registered gate, Monte-Neo verdict and ARL on a hash-chained ledger, failures included. Records with public
-code can be imported, re-verified on your machine and deployed as a demo forward record:
+The [trading-strategy registry](https://github.com/Protocolith/trading-strategy-registry) is an open catalog of 169
+strategies (ETFs and crypto) with full code under MIT, a pre-registered protocol, a Monte-Neo verdict and ARL on a
+hash-chained ledger, failures included, and a leaderboard. Any of them re-runs from public data with one command
+(`uv run tools/reproduce.py <id>` in a clone of the registry). No strategy is proven robust yet: forward records and
+your own strategies are welcome. Single-asset Binance spot records can also be imported, re-verified and deployed as a
+demo forward record with Monte-Neo:
 
 ```bash
 monte-neo registry list                      # what is in the registry

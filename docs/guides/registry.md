@@ -5,6 +5,10 @@ with their evaluation: verdict, ARL, the gate they faced, and a hash-chained led
 `monte-neo registry` lets you **import** one, **try it yourself** (re-run the verification on public data), and **deploy it
 locally** with [`monte-neo deploy`](deploy.md). You do not have to trust the registry's numbers; you can reproduce them.
 
+The registry is an open catalog of 169 strategies (ETFs and crypto) with full code under MIT and a leaderboard. Every
+entry re-runs from public data with one command, `uv run tools/reproduce.py <id>`, in a clone of the registry. The
+`monte-neo registry` commands below cover single-asset Binance spot records such as MN-TSM-CRY-002.
+
 ## 1. Install
 
 ```bash
