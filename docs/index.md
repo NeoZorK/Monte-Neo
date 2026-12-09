@@ -28,6 +28,11 @@ Catch look-ahead bias, hidden trading costs and overfitting before a backtest re
     monte-neo verify --ohlcv prices.csv --strategy my_strategy.py --n-trials 12
     ```
 
+## Research papers
+
+- **The Alpha Readiness Level: A Calibrated Evidence Scale for Trading-Strategy Backtests** — [Zenodo](https://doi.org/10.5281/zenodo.24630078) · [SSRN](https://ssrn.com/abstract=7764318) · [SSRN DOI](https://doi.org/10.2139/ssrn.7764318).
+- **Phantom Mean Reversion: How Rolling Hedge Ratios Manufacture Profits in Pairs-Trading Backtests** — [Zenodo](https://doi.org/10.5281/zenodo.24561375) · [SSRN](https://ssrn.com/abstract=7757379) · [SSRN DOI](https://doi.org/10.2139/ssrn.7757379).
+
 ## The problem
 
 A coding agent can turn a trading idea into a backtest in minutes, and then report a Sharpe
