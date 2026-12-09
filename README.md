@@ -73,6 +73,8 @@ Where to go next:
 - **How ready is the evidence:** the [Alpha Readiness Level](https://neozork.github.io/Monte-Neo/guides/arl/) (ARL 1 to 9 and depth 0 to 4), devised by Rostyslav Shcherbyna, author of Monte-Neo; provisional rules.
 - **Search without fooling yourself:** [`monte-neo research`](https://neozork.github.io/Monte-Neo/guides/research/).
 - **See what was verified, and what failed:** the [Hall of Fame](https://neozork.github.io/Monte-Neo/hall-of-fame/) and the [catalog results](https://github.com/NeoZorK/Monte-Neo/blob/main/docs/catalog/RESULTS.md).
+> The current strategy catalog is an evolving research release. A more comprehensive version will be published after the complete verification and validation of Monte-Neo v0.58.0.
+
 - **An open catalog of 169 strategies, verified by Monte-Neo:** the [trading-strategy registry](https://github.com/Protocolith/trading-strategy-registry): full code (MIT), verdict and ARL for each, failures included; any of them re-runs from public data with one command.
 - **Limits:** [what is not covered](https://neozork.github.io/Monte-Neo/guides/coverage-limits/). Not investment advice.
 
@@ -181,7 +183,7 @@ All changes: [changelog](https://github.com/NeoZorK/Monte-Neo/blob/main/docs/pro
 A pairs rule booked as `position * diff(spread)` earns on two unrelated random walks. `verify --legs` re-derives the
 profit from the legs you could trade, `verify --null-test` runs your rule unchanged on independent random walks, and
 `verify --demo-phantom` shows both in one command. [Guide](https://neozork.github.io/Monte-Neo/guides/phantom-profit/) ·
-preprint: [Phantom Mean Reversion](https://doi.org/10.5281/zenodo.24561375) (doi:10.5281/zenodo.24561375)
+preprint: [Phantom Mean Reversion](https://doi.org/10.5281/zenodo.24561375) · [SSRN](https://ssrn.com/abstract=7757379) · [SSRN DOI](https://doi.org/10.2139/ssrn.7757379) (Zenodo DOI: 10.5281/zenodo.24561375)
 
 ## Since v0.53: from a rejected backtest to a committee
 
@@ -211,6 +213,8 @@ There are four outcomes:
 
 The original file is never touched. On a random walk, none of the 68 leaking strategies of the Trap Suite comes out
 as `REPAIRED`. [Guide](https://neozork.github.io/Monte-Neo/guides/repair/).
+
+**Research paper — The Alpha Readiness Level:** [Zenodo](https://doi.org/10.5281/zenodo.24630078) · [SSRN](https://ssrn.com/abstract=7764318) · [SSRN DOI](https://doi.org/10.2139/ssrn.7764318).
 
 ### Is it alpha? An Alpha Readiness Level for the committee
 
