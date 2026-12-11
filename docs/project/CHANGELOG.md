@@ -9,6 +9,11 @@ Maintenance mode: bug fixes and calibration updates only.
 
 ## [v0.58.0] — 2026-12-04
 
+### Security
+
+- Release workflow: the PyPI publish action is pinned to `pypa/gh-action-pypi-publish` v1.14.3 (fixes GHSA-5xjx-3w67-w9x9 and
+  hash-checks its own dependencies); the earlier pin failed to sign the release attestations (transparency log error 500).
+
 ### Added
 
 - `monte-neo registry try <id>` re-runs **any** record of the open strategy catalog
