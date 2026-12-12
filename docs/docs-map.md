@@ -437,6 +437,7 @@ A simplified guide to the Monte-Neo file structure.
 - scripts/verify_hardware.py - Float8 / Metal hardware check (Apple Silicon)
 - scripts/experiments/ - One-off Metal / MLX experiments, not maintained
 - scripts/neo_style.py - Shared dark style (glows, grid, terminal window) of every demo GIF, after neozork.github.io
+- scripts/make_logo.py - Draws the Monte-Neo icon (docs/assets/logo-icon.svg and avatar.png)
 - scripts/make_demo_gif.py - Renders docs/assets/demo-verify.gif from real verify output
 - scripts/validate_on_real_quotes.py - Runs the quote checks on real recordings (honest strategies, foresight control, planted lead-lag) and prints what happened
 - scripts/requirements/runtime.txt - Hash-locked runtime dependencies (made from uv.lock with uv export; used for the SBOM; a test keeps it in step with the lock)
