@@ -5,6 +5,7 @@ Monte-Neo gets stricter with every backtest that fooled it. All of this is open.
 | You want to | Go to |
 |---|---|
 | Ask a question or share a result | [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions) |
+| Suggest a feature or an idea | [Discussions, Ideas](https://github.com/NeoZorK/Monte-Neo/discussions/categories/ideas) |
 | Report a bug or a missed leak | [Issues](https://github.com/NeoZorK/Monte-Neo/issues/new/choose) |
 | Pick a first task | [Good first issues](https://github.com/NeoZorK/Monte-Neo/contribute) |
 | Re-run a published strategy | [Try a public strategy](guides/registry.md) |

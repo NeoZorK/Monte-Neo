@@ -64,8 +64,8 @@ docs_dir: docs
 site_dir: site
 
 nav:
-  - Home: index.md
   - Get started:
+      - Overview: index.md
       - Install: setup/installation.md
       - Quick start: guides/quick-start.md
       - All commands: guides/cli.md
@@ -74,72 +74,75 @@ nav:
       - Example reports: gallery.md
       - Verify a certificate: verify.md
       - FAQ: guides/FAQ.md
-  - Agents and integrations:
-      - Use from agents: guides/agents.md
-      - Local agents: guides/local-agents.md
-      - Frameworks and notebooks: guides/frameworks.md
-      - Project tools: guides/workflow-tools.md
-      - Honesty Bench: guides/honesty-bench.md
-      - Honesty scorecard: guides/honesty-scorecard.md
-  - Verify a backtest:
-      - Trap Suite: guides/trap-suite.md
-      - Checks added after the audit: guides/verifier-gaps.md
-      - Coverage limits: guides/coverage-limits.md
-      - Alpha, cost and regime gates: guides/gates-alpha-cost-regime.md
-      - Latency audit (quotes): guides/arrival-time.md
-      - Repainting: guides/repaint.md
-      - Ledger and fixes: guides/ledger-and-fixes.md
-      - Policy, trials, model cutoff: guides/policy-trials-cutoff.md
-      - ML models and event data: guides/ml-and-events.md
-      - Repair without overfitting: guides/repair.md
-  - Strategy types:
-      - Strategy-type profiles: guides/profiles.md
-      - Options verification: guides/options.md
-      - Phantom profit in pairs strategies: guides/phantom-profit.md
-      - Econometric checks for pairs: guides/pairs-econometrics.md
-      - Delta-neutral carry: guides/carry.md
-  - Alpha and readiness:
-      - Alpha validation: guides/alpha.md
-      - ARL and depth: guides/arl.md
-      - Dossier, readiness, live monitor: guides/dossier-readiness-monitor.md
-      - Track record due diligence: guides/returns-due-diligence.md
-      - Reference alpha: guides/reference-alpha.md
-      - Alpha calibration: guides/alpha-calibration.md
-      - ARL calibration: guides/arl-calibration.md
-  - Research:
-      - Honest strategy search: guides/research.md
-      - Lessons from the Strategy Lab: guides/research-lessons.md
-      - Faster honest evidence: guides/fast-evidence.md
-      - Catalog tools (venues, novelty, worst case): guides/catalog-tools.md
-      - Deploy to a demo testnet: guides/deploy.md
-      - Try a public strategy (registry): guides/registry.md
-      - Indicator search: guides/discover.md
-      - Discover calibration: guides/discover-calibration.md
-      - Real data and wild scan: guides/real-data-and-wild-corpus.md
-  - Catalog:
-      - Strategy catalog: catalog/README.md
-      - Index of 100 strategies: catalog/INDEX.md
-      - Strategy types: catalog/TYPES.md
-      - Taxonomy and labels: catalog/TAXONOMY.md
-      - Verified results: catalog/RESULTS.md
-      - What did not work: catalog/WHAT_DID_NOT_WORK.md
-      - Protocol: catalog/PROTOCOL.md
-      - Public registry: catalog/REGISTRY.md
-      - Hall of Fame (table): hall-of-fame.md
-      - Hall of Fame (guide): guides/hall-of-fame.md
-  - Articles:
-      - Six ways your agent's backtest lies: marketing/article-six-ways.md
-      - Papers: paper/papers.md
-      - Technical note (method): paper/methodology.md
-  - Community: community.md
-  - API:
-      - Strategy verifier: api/verify.md
-  - Research engine:
-      - Research export: api/export.md
-      - Research policy: api/policy.md
-      - Holdout: api/holdout.md
-      - Research performance: development/performance.md
+      - Agents and integrations:
+          - Use from agents: guides/agents.md
+          - Local agents: guides/local-agents.md
+          - Frameworks and notebooks: guides/frameworks.md
+          - Project tools: guides/workflow-tools.md
+          - Honesty Bench: guides/honesty-bench.md
+          - Honesty scorecard: guides/honesty-scorecard.md
+  - Guides:
+      - Verify a backtest:
+          - Trap Suite: guides/trap-suite.md
+          - Checks added after the audit: guides/verifier-gaps.md
+          - Coverage limits: guides/coverage-limits.md
+          - Alpha, cost and regime gates: guides/gates-alpha-cost-regime.md
+          - Latency audit (quotes): guides/arrival-time.md
+          - Repainting: guides/repaint.md
+          - Ledger and fixes: guides/ledger-and-fixes.md
+          - Policy, trials, model cutoff: guides/policy-trials-cutoff.md
+          - ML models and event data: guides/ml-and-events.md
+          - Repair without overfitting: guides/repair.md
+      - Strategy types:
+          - Strategy-type profiles: guides/profiles.md
+          - Options verification: guides/options.md
+          - Phantom profit in pairs strategies: guides/phantom-profit.md
+          - Econometric checks for pairs: guides/pairs-econometrics.md
+          - Delta-neutral carry: guides/carry.md
+      - Alpha and readiness:
+          - Alpha validation: guides/alpha.md
+          - ARL and depth: guides/arl.md
+          - Dossier, readiness, live monitor: guides/dossier-readiness-monitor.md
+          - Track record due diligence: guides/returns-due-diligence.md
+          - Reference alpha: guides/reference-alpha.md
+          - Alpha calibration: guides/alpha-calibration.md
+          - ARL calibration: guides/arl-calibration.md
+  - Catalog and research:
+      - Strategy catalog:
+          - Strategy catalog: catalog/README.md
+          - Index of 100 strategies: catalog/INDEX.md
+          - Strategy types: catalog/TYPES.md
+          - Taxonomy and labels: catalog/TAXONOMY.md
+          - Verified results: catalog/RESULTS.md
+          - What did not work: catalog/WHAT_DID_NOT_WORK.md
+          - Protocol: catalog/PROTOCOL.md
+          - Public registry: catalog/REGISTRY.md
+          - Hall of Fame (table): hall-of-fame.md
+          - Hall of Fame (guide): guides/hall-of-fame.md
+      - Research:
+          - Honest strategy search: guides/research.md
+          - Lessons from the Strategy Lab: guides/research-lessons.md
+          - Faster honest evidence: guides/fast-evidence.md
+          - Catalog tools (venues, novelty, worst case): guides/catalog-tools.md
+          - Deploy to a demo testnet: guides/deploy.md
+          - Try a public strategy (registry): guides/registry.md
+          - Indicator search: guides/discover.md
+          - Discover calibration: guides/discover-calibration.md
+          - Real data and wild scan: guides/real-data-and-wild-corpus.md
+      - Articles and papers:
+          - Six ways your agent's backtest lies: marketing/article-six-ways.md
+          - Papers: paper/papers.md
+          - Technical note (method): paper/methodology.md
+  - Reference:
+      - API:
+          - Strategy verifier: api/verify.md
+      - Research engine:
+          - Research export: api/export.md
+          - Research policy: api/policy.md
+          - Holdout: api/holdout.md
+          - Research performance: development/performance.md
   - Project:
+      - Community: community.md
       - Changelog: project/CHANGELOG.md
       - Roadmap: project/ROADMAP.md
       - Contributing: development/contributing.md
@@ -152,7 +155,7 @@ nav:
       - Security: https://github.com/NeoZorK/Monte-Neo/blob/main/SECURITY.md
       - Code of conduct: https://github.com/NeoZorK/Monte-Neo/blob/main/CODE_OF_CONDUCT.md
       - Accessibility: https://github.com/NeoZorK/Monte-Neo/blob/main/ACCESSIBILITY.md
-  - Commercial: en/COMMERCIAL.md
+      - Commercial: en/COMMERCIAL.md
 
 exclude_docs: |
   internal/

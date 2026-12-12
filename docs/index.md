@@ -13,7 +13,7 @@ Catch look-ahead bias, hidden trading costs and overfitting before a backtest re
 [![PyPI](https://img.shields.io/pypi/v/monte-neo?label=PyPI&color=0a7bbb&cacheSeconds=3600)](https://pypi.org/project/monte-neo/)
 [![Downloads](https://static.pepy.tech/badge/monte-neo)](https://pepy.tech/projects/monte-neo)
 [![Downloads/month](https://img.shields.io/pypi/dm/monte-neo?label=downloads%2Fmonth)](https://pypistats.org/packages/monte-neo)
-[![CI](https://github.com/NeoZorK/Monte-Neo/actions/workflows/ci.yml/badge.svg)](https://github.com/NeoZorK/Monte-Neo/actions/workflows/ci.yml)
+[![CI](https://github.com/NeoZorK/Monte-Neo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NeoZorK/Monte-Neo/actions/workflows/ci.yml)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.NeoZorK%2Fmonte--neo-6f42c1)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.NeoZorK/monte-neo)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/NeoZorK/Monte-Neo/blob/main/LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-0a7bbb)](https://github.com/NeoZorK/Monte-Neo/actions/workflows/ci.yml)
