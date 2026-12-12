@@ -13,10 +13,15 @@
   Catch look-ahead bias, hidden trading costs and overfitting before a backtest reaches your money.
 </p>
 
-> **Status: maintenance mode (v0.58.0).** Monte-Neo is the open reference implementation of the Alpha Readiness Level
-> (ARL) standard. Bug fixes, security and calibration updates continue; v0.58.0 adds one feature: `monte-neo registry try`
-> re-runs every strategy of the open catalog.
+> **Status: stable and maintained (v0.58.0).** Monte-Neo is the open reference implementation of the Alpha Readiness
+> Level (ARL) standard. Re-run any strategy of the open catalog with `monte-neo registry try`,
+> [submit your own](https://github.com/Protocolith/trading-strategy-registry/issues/new?template=submit-strategy.yml),
+> or tell us what you found in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions).
 > See the [roadmap](docs/project/ROADMAP.md).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/NeoZorK/Monte-Neo/main/docs/assets/overview-catches.png" alt="Monte-Neo catches profit that will not exist: +117% becomes -50% with real data delay, Sharpe 9.1 becomes 0.3 on noise, a strategy reading tomorrow's price is rejected; 101 of 101 planted leaks caught" width="860"/>
+</p>
 
 <p align="center">
   <a href="https://pypi.org/project/monte-neo/"><img src="https://img.shields.io/pypi/v/monte-neo?label=PyPI&color=0a7bbb" alt="PyPI version"/></a>
@@ -78,6 +83,10 @@ Where to go next:
 - **An open catalog of 169 strategies, verified by Monte-Neo:** the [trading-strategy registry](https://github.com/Protocolith/trading-strategy-registry): full code (MIT), verdict and ARL for each, failures included; any of them re-runs from public data with one command.
 - **Limits:** [what is not covered](https://neozork.github.io/Monte-Neo/guides/coverage-limits/). Not investment advice.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/NeoZorK/Monte-Neo/main/docs/assets/overview-catalog.png" alt="The open catalog: 169 strategies, 79 pass validation, 61 rejected, 110 reach evidence level ARL 3 or higher" width="860"/>
+</p>
+
 
 ## The problem
 
@@ -100,7 +109,7 @@ or its positions. It returns one of four verdicts, the checks behind the verdict
 steps and a reproducible, optionally signed certificate.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NeoZorK/Monte-Neo/main/docs/assets/demo-verify.gif" alt="monte-neo verify rejects a leaky agent strategy, the agent fixes it, and the honest verdict follows" width="820"/>
+  <img src="https://raw.githubusercontent.com/NeoZorK/Monte-Neo/main/docs/assets/overview-workflow.png" alt="What Monte-Neo does: verify, explain, repair, rate and protect a strategy" width="860"/>
 </p>
 
 The agent's strategy used `shift(-1)`, so it knew the next close. Monte-Neo found the leak in four
@@ -573,7 +582,7 @@ Python 3.11 to 3.15 on macOS or Linux (3.15 is beta-supported). Windows: see [Pl
 <summary><strong>Research engine</strong> (fee-aware bar backtests, sweeps, Monte Carlo)</summary>
 
 Monte-Neo started as a fast local research engine for Apple Silicon, and the verifier runs on it.
-The engine is still available. It is in maintenance mode: bug fixes only.
+The engine is still available. It receives bug fixes only.
 
 ```python
 from monte_neo.backtest import ExecutionModel, export_sma_sweep, synthetic_ohlcv

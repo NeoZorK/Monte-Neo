@@ -16,7 +16,7 @@ monte-neo --version
 python -c "import monte_neo; print(monte_neo.__version__)"
 ```
 
-Current release: **v0.58.0** (`registry try` re-runs every record of the open strategy catalog; maintenance mode otherwise) on [PyPI](https://pypi.org/project/monte-neo/).
+Current release: **v0.58.0** (`registry try` re-runs every record of the open strategy catalog) on [PyPI](https://pypi.org/project/monte-neo/).
 
 Docs site: [neozork.github.io/Monte-Neo](https://neozork.github.io/Monte-Neo/).
 

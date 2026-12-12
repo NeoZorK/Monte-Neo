@@ -1,12 +1,13 @@
-# Monte-Neo Roadmap (maintenance mode)
+# Monte-Neo Roadmap
 
 Product direction: verifier for agent-built strategies.
 
-## Status: feature-complete, maintenance mode (since v0.57.0, 2026-11-26)
+## Status: stable and maintained (feature-complete since v0.57.0, 2026-11-26)
 
 Monte-Neo is the open reference implementation of the Alpha Readiness Level (ARL) standard. New features are not planned.
 Maintained: bug fixes, security updates, dependency and Python version support, and ARL calibration updates
-(`arl-rules/N`). Issues and pull requests with fixes are welcome. Unchecked items below are frozen and not scheduled.
+(`arl-rules/N`). Issues, pull requests with fixes,
+strategy submissions and feedback are welcome. Unchecked items below are frozen and not scheduled.
 
 ## v0.58.0 — registry try for every record (2026-12-04)
 - [x] `monte-neo registry try <id>` re-runs any record of the open strategy catalog with the registry's hash-checked reproduction pipeline

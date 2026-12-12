@@ -22,6 +22,12 @@ Catch look-ahead bias, hidden trading costs and overfitting before a backtest re
 [![Release](https://img.shields.io/github/v/release/NeoZorK/Monte-Neo?label=release)](https://github.com/NeoZorK/Monte-Neo/releases/latest)
 </p>
 
+![Monte-Neo catches profit that will not exist: +117% becomes -50% with real data delay, Sharpe 9.1 becomes 0.3 on noise, a strategy reading tomorrow's price is rejected; 101 of 101 planted leaks caught](assets/overview-catches.png)
+
+![What Monte-Neo does: verify, explain, repair, rate and protect a strategy](assets/overview-workflow.png)
+
+![The open catalog: 169 strategies, 79 pass validation, 61 rejected, 110 reach evidence level ARL 3 or higher](assets/overview-catalog.png)
+
 !!! tip "Install"
     ```bash
     pip install monte-neo
@@ -118,7 +124,7 @@ strategy on the time the data arrived, names the delay in ms where its profit va
 - [Six ways your agent's backtest lies](marketing/article-six-ways.md): the traps, with numbers
 - [FAQ](guides/FAQ.md) · [Changelog](project/CHANGELOG.md) · [Roadmap](project/ROADMAP.md)
 
-## Research engine (maintenance mode)
+## Research engine (bug fixes only)
 
 Monte-Neo started as a fast local research engine for Apple Silicon: fee-aware next-bar
 backtests, parameter sweeps with golden vectors, Monte Carlo helpers and a paper OMS, with
