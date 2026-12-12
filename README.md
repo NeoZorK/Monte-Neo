@@ -4,9 +4,7 @@
   <img src="https://raw.githubusercontent.com/NeoZorK/Monte-Neo/main/docs/assets/logo-icon.svg" alt="Monte-Neo logo" width="96" height="96"/>
 </p>
 
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/NeoZorK/Monte-Neo/main/docs/assets/social-preview.png" alt="Monte-Neo: the independent verifier for trading strategies written by AI agents and humans" width="860"/>
-</h1>
+<h1 align="center">Monte-Neo</h1>
 
 <p align="center">
   <strong>The independent verifier for trading strategies written by AI agents and humans.</strong><br/>

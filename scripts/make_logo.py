@@ -82,14 +82,16 @@ def png(side: int) -> Image.Image:
 
 def svg() -> str:
     def hex_(c):
-        return "#%02X%02X%02X" % c
+        return "#{:02X}{:02X}{:02X}".format(*c)
 
-    fan = "\n".join(
-        "    <path d=\"M%d %d " % p[0]
-        + " ".join("C %d %d, %d %d, %d %d" % (*p[i], *p[i + 1], *p[i + 2]) for i in range(1, len(p), 3))
-        + '"/>'
-        for p in FAN
-    )
+    def curve(p):
+        rest = " ".join(
+            f"C {p[i][0]} {p[i][1]}, {p[i + 1][0]} {p[i + 1][1]}, {p[i + 2][0]} {p[i + 2][1]}"
+            for i in range(1, len(p), 3)
+        )
+        return f'    <path d="M{p[0][0]} {p[0][1]} {rest}"/>'
+
+    fan = "\n".join(curve(p) for p in FAN)
     m = "M" + " L".join(f"{x} {y}" for x, y in M)
     x, y = NODE
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Monte-Neo">
