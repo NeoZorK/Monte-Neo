@@ -232,7 +232,7 @@ def render(n: dict[str, Any]) -> str:
     warn = "".join(f"<li>{_e(w)}</li>" for w in (run.get("warnings") or [])) or "<li>none</li>"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{CSP}"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Forward record evidence report</title><style>
-body{{font:13px/1.5 Georgia,serif;color:#141922;max-width:900px;margin:24px auto;padding:0 16px}}h1{{font-size:22px}}h2{{font-size:16px;border-bottom:1px solid #ccd;padding-bottom:3px;margin-top:22px}}
+body{{font:13px/1.55 "Avenir Next",Avenir,"Segoe UI",sans-serif;color:#141922;max-width:900px;margin:24px auto;padding:0 16px}}h1{{font-size:22px}}h2{{font-size:16px;border-bottom:2px solid #22d3ee;padding-bottom:3px;margin-top:22px}}
 table{{border-collapse:collapse;width:100%;font:12px Helvetica,Arial,sans-serif}}td,th{{border-bottom:1px solid #e3e6ea;padding:4px 6px;text-align:left}}.m{{color:#5b6573}}code{{font-size:11px}}
 footer{{margin-top:24px;font:11px Helvetica,Arial,sans-serif;color:#5b6573;border-top:1px solid #ccd;padding-top:6px}}@media print{{body{{margin:0}}h2{{break-after:avoid}}}}
 </style></head><body>

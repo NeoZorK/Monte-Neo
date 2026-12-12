@@ -193,10 +193,10 @@ def render_html(rep: dict[str, Any]) -> str:
     head = f'<p><b>Champion:</b> {e(str(champ.get("label", champ["id"])))} ({"frozen" if champ.get("frozen") else "not frozen"})</p>' if champ else "<p><b>No champion.</b></p>"
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta http-equiv="Content-Security-Policy" content="{CSP}"><title>Research report: {e(rep["project"]["name"])}</title>'
-            '<style>body{font:15px system-ui,sans-serif;margin:2rem auto;max-width:60rem;padding:0 1rem;color:#222;background:#fff}'
-            '@media(prefers-color-scheme:dark){body{color:#ddd;background:#16181c}}.row{display:flex;gap:.6rem;align-items:center;margin:.2rem 0}.lab{width:22rem;font-size:13px}'
-            '.bar{height:.9rem;background:#3b82f6;border-radius:2px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8884;padding:.3rem .5rem;text-align:left}'
-            'li.high{color:#c0392b}li.medium{color:#b9770e}</style></head><body>'
+            '<style>body{font:15px "Avenir Next",Avenir,system-ui,sans-serif;margin:2rem auto;max-width:60rem;padding:0 1rem;color:#e8f3f5;background:#050d16}'
+            '@media(prefers-color-scheme:light){body{color:#07202b;background:#eef6f8}}.row{display:flex;gap:.6rem;align-items:center;margin:.2rem 0}.lab{width:22rem;font-size:13px}'
+            '.bar{height:.9rem;background:linear-gradient(115deg,#3b82ff,#22d3ee 52%,#34d399);border-radius:2px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8884;padding:.3rem .5rem;text-align:left}'
+            'li.high{color:#fb7185}li.medium{color:#f5b942}</style></head><body>'
             f'<h1>Research report: {e(rep["project"]["name"])}</h1><p>stage {e(str(rep["project"]["stage"]))}, {rep["funnel"]["n_trials"]} promoted of {rep["funnel"]["n_screened"]} screened</p>{head}'
             f'<h2>Funnel</h2>{bars}<h2>Candidates</h2><table><tr><th>candidate</th><th>validation Sharpe</th><th>q (BH)</th><th>gate</th><th>ARL</th></tr>{rows}</table>'
             f'<h2>Anti-patterns</h2><ul>{anti}</ul><h2>Why it did not pass</h2><ul>{diag}</ul><h2>Next</h2><ul>{nxt}</ul>{disclaimer.html_footer()}</body></html>')

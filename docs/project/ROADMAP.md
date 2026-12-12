@@ -9,6 +9,9 @@ Maintained: bug fixes, security updates, dependency and Python version support, 
 (`arl-rules/N`). Issues, pull requests with fixes,
 strategy submissions and feedback are welcome. Unchecked items below are frozen and not scheduled.
 
+## v0.59.0 — new design (2026-12-12)
+- [x] Reports, dashboard, documentation site, demo GIFs and social preview in the style of the project site
+
 ## v0.58.0 — registry try for every record (2026-12-04)
 - [x] `monte-neo registry try <id>` re-runs any record of the open strategy catalog with the registry's hash-checked reproduction pipeline
 - [x] Security: `zipline-reloaded` (and its PyTables dependency) removed from the test-only frameworks lock file

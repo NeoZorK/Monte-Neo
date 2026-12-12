@@ -12,10 +12,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from neo_style import BLU, DIM, FG, GRN, RED, YEL, Part, frame, save_gif
+from PIL import Image, ImageFont
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "assets" / "demo-verify.gif"
-W, H = 960, 600
+W, H = 960, 650
 FONT_DIR = "/usr/share/fonts/truetype/dejavu/"
 # Fallback chain: (regular, bold, TrueType-collection index of bold); the first existing one wins.
 FONT_CHAIN = [
@@ -23,13 +24,6 @@ FONT_CHAIN = [
     ("/System/Library/Fonts/Menlo.ttc", "/System/Library/Fonts/Menlo.ttc", 1),
     ("/System/Library/Fonts/SFNSMono.ttf", "/System/Library/Fonts/SFNSMono.ttf", 0),
 ]
-BG, PANEL, BORDER = (13, 17, 23), (22, 27, 34), (48, 54, 61)
-FG, DIM = (201, 209, 217), (125, 133, 144)
-RED, GRN, YEL, BLU = (248, 81, 73), (63, 185, 80), (210, 153, 34), (121, 192, 255)
-
-Part = tuple[str, tuple[int, int, int], bool]
-
-
 def p(text: str, color: tuple[int, int, int] = FG, bold: bool = False) -> Part:
     return (text, color, bold)
 
@@ -78,22 +72,7 @@ def load_fonts() -> tuple[ImageFont.FreeTypeFont, ImageFont.FreeTypeFont]:
 
 
 def render(lines: list[list[Part]], title: str = "monte-neo verify") -> Image.Image:
-    regular, bold = load_fonts()
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([12, 12, W - 12, H - 12], radius=12, fill=PANEL, outline=BORDER, width=2)
-    for i, c in enumerate(((255, 95, 86), (255, 189, 46), (39, 201, 63))):
-        d.ellipse([30 + i * 22, 28, 42 + i * 22, 40], fill=c)
-    d.text((W // 2 - 60, 25), title, font=regular, fill=DIM)
-    y = 62
-    for line in lines:
-        x = 32.0
-        for text, color, is_bold in line:
-            font = bold if is_bold else regular
-            d.text((x, y), text, font=font, fill=color)
-            x += d.textlength(text, font=font)
-        y += 24
-    return img
+    return frame(lines, title, load_fonts(), W, H - 40)
 
 
 def build(scenes: list[list[list[Part]]], pauses: dict[int, int], out: Path, title: str, colors: int = 32) -> None:
@@ -108,9 +87,7 @@ def build(scenes: list[list[list[Part]]], pauses: dict[int, int], out: Path, tit
             durations.append(250)
         durations[-1] = pauses.get(index, 900)
     durations[-1] = 4000
-    palette = [f.convert("P", palette=Image.Palette.ADAPTIVE, colors=colors) for f in frames]
-    palette[0].save(out, save_all=True, append_images=palette[1:], duration=durations, loop=0, optimize=True)
-    print(f"wrote {out} ({len(frames)} frames)")
+    save_gif(frames, durations, out, 256)
 
 
 def main() -> None:

@@ -56,9 +56,9 @@ def _svg_lines(series: dict[str, list[float]], colors: dict[str, str], w: int = 
 
 
 CSS = """
-:root{--bg:#f6f7f9;--fg:#141922;--card:#fff;--muted:#5b6573;--line:#d9dee5;--ok:#1a7f4b;--bad:#b42318;--wait:#8a6d00}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1319;--fg:#e8ecf2;--card:#171c24;--muted:#9aa3ad;--line:#2a313c;--ok:#4cc38a;--bad:#ff6b5e;--wait:#e3b341}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,Helvetica,Arial,sans-serif}
+:root{--bg:#050d16;--fg:#e8f3f5;--card:rgba(255,255,255,.045);--muted:#93aebb;--line:rgba(140,200,230,.18);--ok:#34d399;--bad:#fb7185;--wait:#f5b942}
+@media (prefers-color-scheme:light){:root{--bg:#eef6f8;--fg:#07202b;--card:rgba(255,255,255,.75);--muted:#3f6070;--line:rgba(10,60,90,.16);--ok:#0b7a55;--bad:#c42b47;--wait:#8a5a00}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Avenir Next",Avenir,"Segoe UI",-apple-system,Helvetica,Arial,sans-serif}
 main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2px}h2{font-size:15px;margin:0 0 8px}
 .muted{color:var(--muted)}.grid{stroke:var(--line)}.axis{fill:var(--muted);font-size:10px}.chart{width:100%;height:auto}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
@@ -80,7 +80,7 @@ def _sequential_html(q: dict[str, Any]) -> str:
     note = (f"For scale: showing an annual Sharpe ratio of {q['params']['target_sharpe']} above zero takes about {need:,.0f} days of daily data. "
             "A forward record of weeks therefore checks that nothing is broken and that the record does not contradict the backtest; "
             "the evidence of an edge comes from the long, pre-registered history and from markets the search never used.") if need else ""
-    chart = _svg_lines(paths, {"evidence of an edge": "#3b6fd8", "evidence of a shortfall": "#d9822b"}) if q["path_edge"] else ""
+    chart = _svg_lines(paths, {"evidence of an edge": "#3b82ff", "evidence of a shortfall": "#d9822b"}) if q["path_edge"] else ""
     return (f'<section><h2>Sequential forward test</h2><p><b class="{cls}">{_esc(q["decision"])}</b>: {_esc(q["explain"])}.</p>'
             f'<p class="muted">Evidence (e-values, valid under daily checking): edge {q["e_edge"]:.2f}, shortfall {q["e_shortfall"]:.2f}; '
             f'decision at {q["threshold"]:,.0f} (= candidates under test {q["n_trials"]} / alpha {q["params"]["alpha"]}). '
@@ -94,7 +94,7 @@ def render(entries: list[dict[str, Any]], chain: dict[str, Any]) -> str:
     navs = {paper_name: [m["nav"] for m in paper["marks"]]}
     if s["testnet_nav"] is not None:
         navs["testnet (demo fills)"] = [m["nav"] for m in test["marks"]]
-    colors = {paper_name: "#3b6fd8", "testnet (demo fills)": "#d9822b"}
+    colors = {paper_name: "#3b82ff", "testnet (demo fills)": "#d9822b"}
     last_sig = next((e["body"] for e in reversed(entries) if e["kind"] == "signal"), None)
     devs = [e for e in entries if e["kind"] == "deviation"]
     anchors = [e["body"] for e in entries if e["kind"] == "anchor" and "skipped" not in e["body"]]

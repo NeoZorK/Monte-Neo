@@ -5,7 +5,22 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
-Maintenance mode: bug fixes and calibration updates only.
+## [v0.59.0] — 2026-12-12
+
+### Changed
+
+- New look of everything you see, in the dark style of the project site: HTML verdict, repair, dossier, research and
+  due-diligence reports, the forward-record dashboard, the documentation site, all demo GIFs and the social preview.
+  Light system settings and printing stay light.
+- Status: stable and maintained; strategy submissions and feedback are welcome.
+
+### Added
+
+- Overview graphics in the README and on the documentation home page: what the verifier catches, how its self-checks grew
+  release by release, the open strategy catalog in numbers, and the workflow.
+- The demo GIFs share one style module (`scripts/neo_style.py`).
+
+Verdicts, checks and certificate logic are unchanged.
 
 ## [v0.58.0] — 2026-12-04
 

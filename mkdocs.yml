@@ -14,21 +14,20 @@ theme:
   name: material
   logo: assets/logo-icon.svg
   favicon: assets/logo-icon.svg
+  font: false
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/brightness-7
-        name: Dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: indigo
-      accent: indigo
+    - scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Light mode
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Dark mode
   features:
     - navigation.instant
     - navigation.tracking
@@ -139,7 +138,7 @@ nav:
       - Technical note (method): paper/methodology.md
   - API:
       - Strategy verifier: api/verify.md
-  - Research engine (frozen):
+  - Research engine:
       - Research export: api/export.md
       - Research policy: api/policy.md
       - Holdout: api/holdout.md

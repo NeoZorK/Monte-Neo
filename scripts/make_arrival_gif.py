@@ -14,19 +14,15 @@ import re
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from neo_style import BLU, CYAN, DIM, FG, GRN, RED, YEL, Part, frame, save_gif
+from PIL import Image, ImageFont
 
 from monte_neo.verify.quotes import synthetic_quotes
 from monte_neo.verify.quotes_verdict import verify_quotes
 from monte_neo.verify.verdict import model_from_costs
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "assets" / "demo-arrival.gif"
-W, H = 960, 650
-BG, PANEL, BORDER = (13, 17, 23), (22, 27, 34), (48, 54, 61)
-FG, DIM = (201, 209, 217), (125, 133, 144)
-RED, GRN, YEL, BLU = (248, 81, 73), (63, 185, 80), (210, 153, 34), (121, 192, 255)
-
-Part = tuple[str, tuple[int, int, int], bool]
+W, H = 960, 735
 CLEAR = "clear"
 
 
@@ -40,7 +36,7 @@ def p(text: str, color: tuple[int, int, int] = FG, bold: bool = False) -> Part:
     return (text, color, bold)
 
 
-STATUS_COLOR = {"pass": GRN, "warn": YEL, "fail": RED, "skip": DIM}
+STATUS_COLOR = {"pass": GRN, "warn": YEL, "fail": RED, "skip": DIM, "info": CYAN}
 VERDICT_COLOR = {"PASS": GRN, "PASS_WITH_WARNINGS": YEL, "REJECT": RED, "NEEDS_MORE_EVIDENCE": YEL}
 
 
@@ -109,22 +105,7 @@ def build_scenes() -> list[list[list[Part]] | str]:
 
 
 def render(lines: list[list[Part]], fonts: tuple[ImageFont.FreeTypeFont, ImageFont.FreeTypeFont]) -> Image.Image:
-    regular, bold = fonts
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([12, 12, W - 12, H - 12], radius=12, fill=PANEL, outline=BORDER, width=2)
-    for i, c in enumerate(((255, 95, 86), (255, 189, 46), (39, 201, 63))):
-        d.ellipse([30 + i * 22, 28, 42 + i * 22, 40], fill=c)
-    d.text((W // 2 - 120, 25), "monte-neo verify --quotes", font=regular, fill=DIM)
-    y = 62
-    for line in lines:
-        x = 32.0
-        for text, color, is_bold in line:
-            font = bold if is_bold else regular
-            d.text((x, y), text, font=font, fill=color)
-            x += d.textlength(text, font=font)
-        y += 24
-    return img
+    return frame(lines, "monte-neo verify --quotes", fonts, W, H - 40)
 
 
 def main() -> None:
@@ -144,14 +125,7 @@ def main() -> None:
             durations.append(260)
         durations[-1] = 1500 if len(scene) > 4 else 900  # type: ignore[arg-type]
     durations[-1] = 4500
-    # One palette for every frame: a per-frame palette merges the yellow of a warning into the red of a failure.
-    sample = Image.new("RGB", (W, H * len(frames)))
-    for i, frame in enumerate(frames):
-        sample.paste(frame, (0, i * H))
-    shared = sample.quantize(colors=64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    palette = [f.quantize(palette=shared, dither=Image.Dither.NONE) for f in frames]
-    palette[0].save(OUT, save_all=True, append_images=palette[1:], duration=durations, loop=0, optimize=True)
-    print(f"wrote {OUT} ({len(frames)} frames, {OUT.stat().st_size // 1024} KB)")
+    save_gif(frames, durations, OUT)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@
   Catch look-ahead bias, hidden trading costs and overfitting before a backtest reaches your money.
 </p>
 
-> **Status: stable and maintained (v0.58.0).** Monte-Neo is the open reference implementation of the Alpha Readiness
+> **Status: stable and maintained (v0.59.0).** Monte-Neo is the open reference implementation of the Alpha Readiness
 > Level (ARL) standard. Re-run any strategy of the open catalog with `monte-neo registry try`,
 > [submit your own](https://github.com/Protocolith/trading-strategy-registry/issues/new?template=submit-strategy.yml),
 > or tell us what you found in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions).
@@ -82,7 +82,7 @@ Where to go next:
 - **How ready is the evidence:** the [Alpha Readiness Level](https://neozork.github.io/Monte-Neo/guides/arl/) (ARL 1 to 9 and depth 0 to 4), devised by Rostyslav Shcherbyna, author of Monte-Neo; provisional rules.
 - **Search without fooling yourself:** [`monte-neo research`](https://neozork.github.io/Monte-Neo/guides/research/).
 - **See what was verified, and what failed:** the [Hall of Fame](https://neozork.github.io/Monte-Neo/hall-of-fame/) and the [catalog results](https://github.com/NeoZorK/Monte-Neo/blob/main/docs/catalog/RESULTS.md).
-> The current strategy catalog is an evolving research release. A more comprehensive version will be published after the complete verification and validation of Monte-Neo v0.58.0.
+> The current strategy catalog is an evolving research release. A more comprehensive version will be published after the complete verification and validation of Monte-Neo v0.59.0.
 
 - **An open catalog of 169 strategies, verified by Monte-Neo:** the [trading-strategy registry](https://github.com/Protocolith/trading-strategy-registry): full code (MIT), verdict and ARL for each, failures included; any of them re-runs from public data with one command.
 - **Limits:** [what is not covered](https://neozork.github.io/Monte-Neo/guides/coverage-limits/). Not investment advice.
@@ -531,7 +531,7 @@ MCP tools (27): `verify_strategy`, `verify_grid`, `verify_quotes`, `verify_portf
 ## GitHub Action
 
 ```yaml
-- uses: NeoZorK/Monte-Neo@v0.58.0
+- uses: NeoZorK/Monte-Neo@v0.59.0
   with:
     ohlcv: data/btc_1h.csv
     strategy: strategies/momentum.py
