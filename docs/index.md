@@ -24,6 +24,8 @@ Catch look-ahead bias, hidden trading costs and overfitting before a backtest re
 
 ![Monte-Neo catches profit that will not exist: +117% becomes -50% with real data delay, Sharpe 9.1 becomes 0.3 on noise, a strategy reading tomorrow's price is rejected; 101 of 101 planted leaks caught](assets/overview-catches.png)
 
+![Every release, harder to fool: automated self-checks grew from 326 to 2,250 over 67 releases in three months (not a profit curve)](assets/overview-growth.png)
+
 ![What Monte-Neo does: verify, explain, repair, rate and protect a strategy](assets/overview-workflow.png)
 
 ![The open catalog: 169 strategies, 79 pass validation, 61 rejected, 110 reach evidence level ARL 3 or higher](assets/overview-catalog.png)
