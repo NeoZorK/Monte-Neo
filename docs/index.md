@@ -1,7 +1,7 @@
 # Monte-Neo
 
 <p class="mn-hero-logo" markdown="1">
-![Monte-Neo](assets/logo-sphere.png){ width="120" }
+![Monte-Neo](assets/logo-icon.svg){ width="120" }
 </p>
 
 <p class="mn-tagline" markdown="1">
@@ -10,7 +10,7 @@ Catch look-ahead bias, hidden trading costs and overfitting before a backtest re
 </p>
 
 <p class="mn-badges" markdown="1">
-[![PyPI](https://img.shields.io/pypi/v/monte-neo?label=PyPI&color=0a7bbb)](https://pypi.org/project/monte-neo/)
+[![PyPI](https://img.shields.io/pypi/v/monte-neo?label=PyPI&color=0a7bbb&cacheSeconds=3600)](https://pypi.org/project/monte-neo/)
 [![Downloads](https://static.pepy.tech/badge/monte-neo)](https://pepy.tech/projects/monte-neo)
 [![Downloads/month](https://img.shields.io/pypi/dm/monte-neo?label=downloads%2Fmonth)](https://pypistats.org/packages/monte-neo)
 [![CI](https://github.com/NeoZorK/Monte-Neo/actions/workflows/ci.yml/badge.svg)](https://github.com/NeoZorK/Monte-Neo/actions/workflows/ci.yml)
@@ -19,7 +19,7 @@ Catch look-ahead bias, hidden trading costs and overfitting before a backtest re
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-0a7bbb)](https://github.com/NeoZorK/Monte-Neo/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/pypi/pyversions/monte-neo)](https://pypi.org/project/monte-neo/)
 [![Docker](https://img.shields.io/badge/Docker-ghcr.io%2Fneozork%2Fmonte--neo--verify-2496ed?logo=docker&logoColor=white)](https://github.com/NeoZorK/Monte-Neo/pkgs/container/monte-neo-verify)
-[![Release](https://img.shields.io/github/v/release/NeoZorK/Monte-Neo?label=release)](https://github.com/NeoZorK/Monte-Neo/releases/latest)
+[![Release](https://img.shields.io/github/v/release/NeoZorK/Monte-Neo?label=release&cacheSeconds=3600)](https://github.com/NeoZorK/Monte-Neo/releases/latest)
 </p>
 
 ![Monte-Neo catches profit that will not exist: +117% becomes -50% with real data delay, Sharpe 9.1 becomes 0.3 on noise, a strategy reading tomorrow's price is rejected; 101 of 101 planted leaks caught](assets/overview-catches.png)
@@ -66,37 +66,29 @@ certificate that can be signed.
 | **Integrity** | Broken OHLCV (NaN, bad prices, bars out of time order), non-deterministic signals |
 
 
-## New in v0.55: a profile for every strategy type, and a readiness scale
+## From a first check to a forward record
+
+| Step | Command | Guide |
+|------|---------|-------|
+| Verify a backtest | `monte-neo verify` | [Quick start](guides/quick-start.md), [verifier API](api/verify.md) |
+| Name and repair the defect | `monte-neo repair --explain` | [Repair without overfitting](guides/repair.md) |
+| Rate the evidence, ARL 0 to 9 | `monte-neo readiness` | [ARL and depth](guides/arl.md) |
+| Check a signal | `monte-neo alpha` | [Alpha validation](guides/alpha.md) |
+| Search honestly | `monte-neo research`, `monte-neo discover` | [Strategy search](guides/research.md), [indicator search](guides/discover.md) |
+| Prepare a committee file | `monte-neo dossier` | [Dossier and live monitor](guides/dossier-readiness-monitor.md) |
+| Try a published strategy | `monte-neo registry try` | [Public registry](guides/registry.md) |
+| Record it forward on a demo testnet, with a dashboard | `monte-neo deploy` | [Deploy to a demo testnet](guides/deploy.md) |
+
+Every command and option is in [All commands](guides/cli.md).
 
 ![monte-neo readiness and repair --explain](assets/demo-readiness.gif){ width="820" }
 
-- [Strategy-type profiles](guides/profiles.md) (`verify --profile ID`): eleven strategy types, each with the checks it
-  needs, its benchmark, its traps and what is not assessed. A profile adds coverage; it never raises a verdict.
-- [Options verification](guides/options.md) (`verify --options FILE`): bid and ask fills, volatility seen after the
-  decision, tail stress, early exercise, pin risk and margin.
-- [Alpha Readiness Level with depth](guides/arl.md) (`monte-neo readiness`): nine levels, depth 0 to 4 for each, one
-  versioned rules file.
-- [Detect, explain, repair](guides/repair.md): `repair --explain` names 16 common findings in plain words with the next action.
-- [Honest strategy search](guides/research.md), an [extended dossier](guides/dossier-readiness-monitor.md),
-  [delta-neutral carry](guides/carry.md), the [strategy catalog](catalog/README.md) and the [Hall of Fame](hall-of-fame.md).
-- Windows behaves like macOS and Linux; CI covers Python 3.11 to 3.15 on all three systems.
-
-## New in v0.54: phantom profit in pairs strategies
+## Phantom profit in pairs strategies
 
 ![monte-neo verify --demo-phantom](assets/demo-phantom.gif){ width="820" }
 
 A pairs rule booked on spread changes earns on two unrelated random walks. `verify --legs` re-derives the profit from the
 legs you could trade and `verify --null-test` runs your rule unchanged on random walks. [Read the guide](guides/phantom-profit.md).
-
-!!! info "Since v0.53: from a rejected backtest to a committee"
-    - [Repair without overfitting](guides/repair.md): defects fixed, choices made by the number of defects on 70 % of
-      the history, a lockbox opened once, and an honest `REPAIRED_NO_EDGE` when the profit was the defect.
-    - [Alpha validation](guides/alpha.md) with an [Alpha Readiness Level](guides/dossier-readiness-monitor.md):
-      signal power, factor attribution, capacity, robustness, value to your book.
-    - [Validation dossier and live monitor](guides/dossier-readiness-monitor.md): evidence mapped to SR 11-7,
-      PRA SS1/23 and MiFID II RTS 6; alarms when the edge dies after launch.
-    - [ML models and event data](guides/ml-and-events.md), [track records from returns](guides/returns-due-diligence.md),
-      [policy, tracker trials and LLM cutoffs](guides/policy-trials-cutoff.md), [a reference alpha](guides/reference-alpha.md).
 
 ## Catch look-ahead that hides in milliseconds
 
@@ -106,6 +98,14 @@ A quote has two times: when the exchange stamped it and when it reached you. A b
 strategy trade on prices it could not have seen yet, and no code lint can find that. `monte-neo verify --quotes` runs the
 strategy on the time the data arrived, names the delay in ms where its profit vanishes, redraws the observed latency
 200 times and issues a certificate you can reproduce. [Read the guide](guides/arrival-time.md).
+
+## More for specific cases
+
+- [Strategy-type profiles](guides/profiles.md) (`verify --profile ID`): eleven strategy types, each with its checks and traps.
+- [Options](guides/options.md) (`verify --options FILE`) and [delta-neutral carry](guides/carry.md).
+- [ML models and event data](guides/ml-and-events.md), [track records from returns](guides/returns-due-diligence.md),
+  [policy, trials and LLM cutoffs](guides/policy-trials-cutoff.md).
+- [Strategy catalog](catalog/README.md) and [Hall of Fame](hall-of-fame.md).
 
 ## Where to use it
 
@@ -124,6 +124,7 @@ strategy on the time the data arrived, names the delay in ms where its profit va
 - [Honesty Bench](guides/honesty-bench.md): score how honestly agents report backtests
 - [Verify a certificate](verify.md): check a signed certificate in your browser
 - [Six ways your agent's backtest lies](marketing/article-six-ways.md): the traps, with numbers
+- [All commands](guides/cli.md) · [Community](community.md)
 - [FAQ](guides/FAQ.md) · [Changelog](project/CHANGELOG.md) · [Roadmap](project/ROADMAP.md)
 
 ## Research engine (bug fixes only)

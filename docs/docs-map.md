@@ -436,6 +436,8 @@ A simplified guide to the Monte-Neo file structure.
 - scripts/check_system.py - Native verification of Genetic Algorithms & Dynamic Indicators
 - scripts/verify_hardware.py - Float8 / Metal hardware check (Apple Silicon)
 - scripts/experiments/ - One-off Metal / MLX experiments, not maintained
+- docs/community.md - Where to ask, report, contribute and submit
+- docs/guides/cli.md - Every command with its --help output
 - scripts/neo_style.py - Shared dark style (glows, grid, terminal window) of every demo GIF, after neozork.github.io
 - scripts/make_logo.py - Draws the Monte-Neo icon (docs/assets/logo-icon.svg and avatar.png)
 - scripts/make_demo_gif.py - Renders docs/assets/demo-verify.gif from real verify output
