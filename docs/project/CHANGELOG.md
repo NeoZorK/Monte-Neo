@@ -5,11 +5,20 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+## [v0.59.1] — 2026-12-17
+
+Patch release: one bug fix, no change to verdicts, ARL or the command line.
+
 ### Fixed
 
 - `monte-neo registry`: a download cut off by the network (fewer bytes than `Content-Length`, or an incomplete read) is
   now reported as a network error with exit code 2 and a hint to retry, instead of a misleading
   "ledger line N is not valid JSON". A ledger line that does not parse also suggests a retry.
+
+### Changed
+
+- README: the note on the strategy catalog no longer promises a version; each catalog record names the verifier version
+  that evaluated it.
 
 ## [v0.59.0] — 2026-12-12
 

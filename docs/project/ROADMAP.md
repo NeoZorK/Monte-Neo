@@ -16,6 +16,9 @@ strategy submissions and feedback are welcome. Unchecked items under "Frozen ide
 - [ ] A wider strategy catalog
 - [ ] Your ideas: tell us in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions/categories/ideas)
 
+## v0.59.1 — patch (2026-12-17)
+- [x] `monte-neo registry`: a download cut off by the network is reported as a network error with a hint to retry
+
 ## v0.59.0 — new design (2026-12-12)
 - [x] Reports, dashboard, documentation site, demo GIFs and social preview in the style of the project site
 
