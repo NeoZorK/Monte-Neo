@@ -191,6 +191,49 @@ def test_unsafe_path_and_non_https(tmp_path: Path) -> None:
         client.http_get("http://example.com/index.json")
 
 
+class _Response:
+    def __init__(self, body: bytes, length: str | None) -> None:
+        self.body, self.headers = body, {} if length is None else {"Content-Length": length}
+
+    def __enter__(self) -> _Response:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def read(self, amt: int) -> bytes:
+        return self.body[:amt]
+
+
+def test_cut_off_download_is_a_network_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    url = "https://example.com/ledger/ledger.jsonl"
+    monkeypatch.setattr(client.urllib.request, "urlopen", lambda req, timeout: _Response(b'{"seq": 0}\n{"se', "586041"))
+    with pytest.raises(RegistryError, match=r"cut off \(15 of 586041 bytes\)") as err:
+        client.http_get(url)
+    assert err.value.code == 2
+    monkeypatch.setattr(client.urllib.request, "urlopen", lambda req, timeout: _Response(b"{}", "2"))
+    assert client.http_get(url) == b"{}"
+    monkeypatch.setattr(client.urllib.request, "urlopen", lambda req, timeout: _Response(b"{}", None))
+    assert client.http_get(url) == b"{}"
+
+
+def test_incomplete_read_is_a_network_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    import http.client
+
+    def broken(req: object, timeout: float) -> _Response:
+        raise http.client.IncompleteRead(b"abc", 7)
+
+    monkeypatch.setattr(client.urllib.request, "urlopen", broken)
+    with pytest.raises(RegistryError, match=r"cut off \(3 of 10 bytes\)") as err:
+        client.http_get("https://example.com/index.json")
+    assert err.value.code == 2
+
+
+def test_bad_ledger_line_suggests_a_retry() -> None:
+    with pytest.raises(RegistryError, match="ledger line 2 is not valid JSON.*retry"):
+        client.parse_ledger(b'{"seq": 0}\n{"se')
+
+
 def test_lint_allows_latest_bar_in_target_weights_only() -> None:
     from monte_neo.verify.lint import lint_source
 

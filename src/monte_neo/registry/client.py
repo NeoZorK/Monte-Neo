@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import http.client
 import json
 import os
 import urllib.error
@@ -21,6 +22,10 @@ INDEX_SCHEMA = "registry-index/1"
 LEDGER_PATH = "ledger/ledger.jsonl"
 TIMEOUT = 30
 MAX_BYTES = 8_000_000
+CUT_OFF = (
+    "the download of {url} was cut off ({got} of {expected} bytes): the network dropped the connection. "
+    "Retry, or point MONTE_NEO_REGISTRY at a local clone."
+)
 
 
 class RegistryError(RuntimeError):
@@ -57,12 +62,18 @@ def http_get(url: str) -> bytes:
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # noqa: S310  # nosec B310 - scheme checked above
             data: bytes = r.read(MAX_BYTES + 1)
+            expected = r.headers.get("Content-Length")
     except urllib.error.HTTPError as exc:
         raise RegistryError(f"{url} answered HTTP {exc.code}", 2) from None
-    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+    except http.client.IncompleteRead as exc:
+        total = len(exc.partial) + exc.expected if isinstance(exc.expected, int) else "?"
+        raise RegistryError(CUT_OFF.format(url=url, got=len(exc.partial), expected=total), 2) from None
+    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, http.client.HTTPException) as exc:
         raise RegistryError(f"cannot reach {url}: {getattr(exc, 'reason', exc)}. Check the network, or point MONTE_NEO_REGISTRY at a local clone.", 2) from None
     if len(data) > MAX_BYTES:
         raise RegistryError(f"{url} is larger than {MAX_BYTES} bytes: refused", 3)
+    if expected is not None and expected.isdigit() and len(data) < int(expected):
+        raise RegistryError(CUT_OFF.format(url=url, got=len(data), expected=int(expected)), 2)
     return data
 
 
@@ -112,7 +123,11 @@ def parse_ledger(raw: bytes) -> list[dict[str, Any]]:
         try:
             row = json.loads(line)
         except ValueError:
-            raise RegistryError(f"ledger line {n} is not valid JSON", 3) from None
+            raise RegistryError(
+                f"ledger line {n} is not valid JSON. If the network is unstable the download may have been cut off: "
+                "retry, or point MONTE_NEO_REGISTRY at a local clone.",
+                3,
+            ) from None
         if not isinstance(row, dict):
             raise RegistryError(f"ledger line {n} is not an object", 3)
         out.append(row)
