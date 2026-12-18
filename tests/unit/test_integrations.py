@@ -134,6 +134,22 @@ def test_commit_gate_blocks_unverified_strategy(tmp_path: Path) -> None:
 
     other = {**session, "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "git status"}}
     assert _gate(other, tmp_path) == ""
+
+
+def test_commit_gate_parses_commands() -> None:
+    sys.path.insert(0, str(GATE.parent))
+    try:
+        import commit_gate
+    finally:
+        sys.path.remove(str(GATE.parent))
+    parse = commit_gate._git_commit
+    assert parse("git commit -m 'x'") == (True, False)
+    assert parse("cd repo && git -C . -c user.name=a commit -am 'fix'") == (True, True)
+    assert parse("GIT_EDITOR=true /usr/bin/git commit --all") == (True, True)
+    assert parse("git commit --amend --author='A <a@b>'") == (True, False)
+    assert parse("git log --grep commit") == (False, False)
+    assert parse("echo git commit") == (False, False)
+    assert parse("git" + " -C --=!" * 5000) == (False, False)  # long input stays linear
     assert subprocess.run([sys.executable, str(GATE)], input="not json", capture_output=True, text=True, check=True).stdout == ""
 
 

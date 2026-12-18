@@ -32,9 +32,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-STRATEGY = re.compile(r"^\s*def\s+signal\s*\(", re.MULTILINE)
-GIT_COMMIT = re.compile(r"(?:^|[;&|(]\s*|\s)git(?:\s+-[Cc]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+commit\b")
-VERIFY_TOOL = re.compile(r"^mcp__.*monte-neo.*__verify_(?:strategy|grid)$")
+STRATEGY = re.compile(r"^[ \t]*def[ \t]+signal[ \t]*\(", re.MULTILINE)
 VERIFY_CLI = re.compile(r"\bmonte-neo(?:-verify|\s+verify)\b")
 
 
@@ -57,6 +55,29 @@ def _sha(data: bytes) -> str:
 
 def _git(cwd: str, *args: str) -> bytes:
     return subprocess.run(["git", "-C", cwd, *args], capture_output=True, check=True, timeout=10).stdout
+
+
+def _git_commit(command: str) -> tuple[bool, bool]:
+    """Return (is a git commit, commits all tracked changes) by splitting words, not by regex."""
+    is_commit = commit_all = False
+    for part in re.split(r"[;&|()\n]+", command):
+        try:
+            words = shlex.split(part)
+        except ValueError:
+            words = part.split()
+        while words and "=" in words[0] and not words[0].startswith("-"):
+            words = words[1:]  # VAR=value prefixes
+        if not words or os.path.basename(words[0]) != "git":
+            continue
+        i = 1
+        while i < len(words) and words[i].startswith("-"):
+            i += 2 if words[i] in ("-C", "-c") else 1
+        if i < len(words) and words[i] == "commit":
+            is_commit = True
+            for word in words[i + 1:]:
+                if word == "--all" or (word[:1] == "-" and word[1:2] != "-" and word[1:].isalpha() and "a" in word):
+                    commit_all = True
+    return is_commit, commit_all
 
 
 def _strategy_from_cli(command: str, cwd: str) -> str | None:
@@ -82,7 +103,7 @@ def _verdict(response: object) -> str:
 def record(payload: dict, cwd: str) -> None:
     tool = str(payload.get("tool_name") or "")
     tool_input = payload.get("tool_input") or {}
-    if VERIFY_TOOL.match(tool):
+    if tool.startswith("mcp__") and "monte-neo" in tool and tool.endswith(("__verify_strategy", "__verify_grid")):
         target = tool_input.get("strategy_path")
         target = str(Path(cwd, target)) if target else None
     elif tool == "Bash":
@@ -101,11 +122,12 @@ def record(payload: dict, cwd: str) -> None:
 
 def gate(payload: dict, cwd: str) -> dict | None:
     command = str((payload.get("tool_input") or {}).get("command") or "")
-    if not GIT_COMMIT.search(command):
+    is_commit, commit_all = _git_commit(command)
+    if not is_commit:
         return None
     staged = _git(cwd, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z").split(b"\0")
     files = {(name.decode(), "index") for name in staged if name}
-    if re.search(r"\s(?:-a|--all|-\w*a\w*)\b", command):
+    if commit_all:
         changed = _git(cwd, "diff", "--name-only", "--diff-filter=ACMR", "-z").split(b"\0")
         files |= {(name.decode(), "worktree") for name in changed if name}
     top = _git(cwd, "rev-parse", "--show-toplevel").decode().strip()
