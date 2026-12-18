@@ -83,6 +83,58 @@ def test_reminder_hook(tmp_path: Path) -> None:
     assert _hook("not json", tmp_path) == ""
 
 
+GATE = INTEG / "claude-code" / "hooks" / "commit_gate.py"
+
+
+def _gate(payload: dict, tmp_path: Path, **extra_env: str) -> str:
+    env = {"TMPDIR": str(tmp_path), "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", **extra_env}
+    return subprocess.run([sys.executable, str(GATE)], input=json.dumps(payload), capture_output=True, text=True, env=env, check=True).stdout
+
+
+def test_commit_gate_hook_config() -> None:
+    hooks = json.loads((INTEG / "claude-code" / "hooks" / "hooks.json").read_text())["hooks"]
+    pre = hooks["PreToolUse"][0]
+    assert pre["matcher"] == "Bash"
+    assert "${CLAUDE_PLUGIN_ROOT}/hooks/commit_gate.py" in pre["hooks"][0]["command"]
+    post = [e for e in hooks["PostToolUse"] if "commit_gate.py" in e["hooks"][0]["command"]]
+    assert post and "verify_(strategy|grid)" in post[0]["matcher"]
+
+
+def test_commit_gate_blocks_unverified_strategy(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    strat = repo / "strat.py"
+    strat.write_text("def signal(df):\n    return df.close * 0\n")
+    (repo / "util.py").write_text("x = 1\n")
+    subprocess.run(["git", "-C", str(repo), "add", "strat.py", "util.py"], check=True)
+    session = {"session_id": "s/2", "cwd": str(repo)}
+    commit = {**session, "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "git commit -m 'add strategy'"}}
+
+    out = json.loads(_gate(commit, tmp_path))["hookSpecificOutput"]
+    assert out["permissionDecision"] == "deny"
+    assert "strat.py" in out["permissionDecisionReason"] and "util.py" not in out["permissionDecisionReason"]
+    assert _gate(commit, tmp_path, MONTE_NEO_COMMIT_GATE="off") == ""
+
+    verified = {**session, "hook_event_name": "PostToolUse", "tool_name": "mcp__plugin_monte-neo_monte-neo__verify_strategy",
+                "tool_input": {"ohlcv_path": "d.csv", "strategy_path": "strat.py"}, "tool_response": {"verdict": "REJECT"}}
+    assert _gate(verified, tmp_path) == ""
+    assert _gate(commit, tmp_path) == ""  # same content was verified
+
+    strat.write_text("def signal(df):\n    return df.close * 0 + 1\n")
+    subprocess.run(["git", "-C", str(repo), "add", "strat.py"], check=True)
+    assert json.loads(_gate(commit, tmp_path))["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+    cli = {**session, "hook_event_name": "PostToolUse", "tool_name": "Bash",
+           "tool_input": {"command": "monte-neo verify --ohlcv d.csv --strategy strat.py --n-trials 3"}}
+    assert _gate(cli, tmp_path) == ""
+    assert _gate(commit, tmp_path) == ""
+
+    other = {**session, "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "git status"}}
+    assert _gate(other, tmp_path) == ""
+    assert subprocess.run([sys.executable, str(GATE)], input="not json", capture_output=True, text=True, check=True).stdout == ""
+
+
 def test_mcp_registry_server_json() -> None:
     server = json.loads((ROOT / "server.json").read_text())
     assert server["version"] == PKG_VERSION

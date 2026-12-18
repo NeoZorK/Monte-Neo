@@ -328,7 +328,7 @@ A simplified guide to the Monte-Neo file structure.
 - src/monte_neo/mcp/ - MCP server (monte-neo-mcp) + agent-facing tool functions
 - src/monte_neo/cli/verify_cmd.py - `monte-neo verify` command (CI exit codes)
 - src/monte_neo/backtest/export_signals.py - Bring-your-own-signals export
-- integrations/ - Claude Code plugin (skill, /verify, PostToolUse reminder hook), Codex / Gemini / Cursor / Qwen Code agent configs (AGENT_RULES.md source of truth)
+- integrations/ - Claude Code plugin (skill, /verify, PostToolUse reminder hook, PreToolUse commit gate), Codex / Gemini / Cursor / Qwen Code agent configs (AGENT_RULES.md source of truth)
 - .claude-plugin/marketplace.json - Claude Code plugin marketplace entry
 - action.yml - Composite GitHub Action for strategy verification
 - server.json - Official MCP Registry entry (io.github.NeoZorK/monte-neo, PyPI package, `monte-neo mcp`)

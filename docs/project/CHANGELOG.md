@@ -5,6 +5,13 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+### Added
+
+- Claude Code plugin: a commit gate hook. Claude cannot `git commit` a strategy file (one that defines `signal(...)`)
+  until that exact content has been verified in the session with `verify_strategy`, `verify_grid` or
+  `monte-neo verify --strategy`. A person can switch it off with `MONTE_NEO_COMMIT_GATE=off`. The hook fails open
+  on any unexpected error.
+
 ## [v0.59.1] — 2026-12-17
 
 Patch release: one bug fix, no change to verdicts, ARL or the command line.
