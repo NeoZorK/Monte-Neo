@@ -62,6 +62,14 @@ The plugin includes a `PostToolUse` hook. When Claude writes or edits a Python f
 that looks like strategy or backtest code, the hook reminds it to verify before
 reporting results. It fires once per file per session and never blocks an edit.
 
+It also includes a commit gate. Before Claude runs `git commit`, the gate looks at the
+Python files the commit would include. A file that defines `signal(...)` and was not
+verified in its current form in this session (`verify_strategy`, `verify_grid` or
+`monte-neo verify --strategy FILE`) blocks the commit, and Claude is told what to run
+first. Editing the file after verification asks for a new one. The verdict does not
+matter: a rejected strategy can be committed once its verdict is known. Only a person
+can switch the gate off, with the environment variable `MONTE_NEO_COMMIT_GATE=off`.
+
 MCP server only:
 
 ```bash
