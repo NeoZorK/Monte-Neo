@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -87,7 +88,8 @@ GATE = INTEG / "claude-code" / "hooks" / "commit_gate.py"
 
 
 def _gate(payload: dict, tmp_path: Path, **extra_env: str) -> str:
-    env = {"TMPDIR": str(tmp_path), "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", **extra_env}
+    env = {k: v for k, v in os.environ.items() if k != "MONTE_NEO_COMMIT_GATE"}  # keep git on PATH on every OS
+    env.update({"TMPDIR": str(tmp_path), "TEMP": str(tmp_path), "TMP": str(tmp_path), **extra_env})
     return subprocess.run([sys.executable, str(GATE)], input=json.dumps(payload), capture_output=True, text=True, env=env, check=True).stdout
 
 
