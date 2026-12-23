@@ -23,6 +23,8 @@ import numpy as np
 
 EG_CRITICAL = {0.01: -3.89644, 0.05: -3.33613, 0.10: -3.04445}
 KPSS_CRITICAL = {0.01: 0.739, 0.05: 0.463, 0.10: 0.347}
+# A slope this close to zero is rounding noise of the regression, not a reversion (half-life above 600 million bars).
+_B_NOISE = 1e-9
 _TAU_MAX, _TAU_MIN, _TAU_STAR = 2.74, -18.83, -1.61
 _SMALL_P = (2.1659, 1.4412, 0.038269)
 _LARGE_P = (1.7339, 0.93202, -0.12745, -0.010368)
@@ -146,15 +148,15 @@ def half_life(spread: np.ndarray) -> dict[str, Any]:
     """Half-life of mean reversion in bars from ``ds_t = a + b s_{t-1} + e``.
 
     Returns:
-        ``b`` (the mean-reversion coefficient), ``half_life`` in bars (``inf`` when ``b >= 0`` or ``b <= -1``, i.e. the
-        spread does not revert or overshoots) and ``mean_reverting``.
+        ``b`` (the mean-reversion coefficient), ``half_life`` in bars (``inf`` when ``b`` is zero up to rounding, positive, or
+        ``<= -1``, i.e. the spread does not revert or overshoots) and ``mean_reverting``.
     """
     s = np.asarray(spread, dtype=np.float64)
     if s.size < 20:
         raise ValueError("the half-life needs at least 20 points")
     beta, _, _ = _ols(np.diff(s), np.column_stack([np.ones(s.size - 1), s[:-1]]))
     b = float(beta[1])
-    ok = -1.0 < b < 0.0
+    ok = -1.0 < b < -_B_NOISE
     return {"b": b, "half_life": float(-math.log(2.0) / math.log1p(b)) if ok else math.inf, "mean_reverting": ok}
 
 
