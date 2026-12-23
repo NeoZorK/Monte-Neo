@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from monte_neo.alpha.book import align_book, marginal_sharpe, run_book
+from monte_neo.alpha.attribution_ols import ols_hac
+from monte_neo.alpha.book import align_book, marginal_sharpe, residual_vs_book, run_book
 
 N = 1500
 IDX = pd.bdate_range("2018-01-01", periods=N)
@@ -29,6 +30,20 @@ def test_clone_of_book_warns_marginal() -> None:
     assert rows["marginal_sharpe"]["details"]["gain"] < 0.05
     assert rows["book_correlation"]["details"]["corr_total"] > 0.99
     assert rows["residual_vs_book"]["status"] == "warn"
+
+
+@pytest.mark.parametrize("weights", [(1.0, 1.0), (0.5, 0.5), (0.3, 0.7), (1.0, 0.0)])
+def test_an_exact_copy_of_the_book_never_has_alpha(weights: tuple[float, float]) -> None:
+    """The true residual is 0; the t-statistic of its rounding noise is arbitrary and differs between processors."""
+    for seed in range(60):
+        rng = np.random.default_rng(seed)
+        book = rng.normal(0.0005, 0.01, (int(rng.integers(100, 2000)), 2))
+        copy = book @ np.array(weights)
+        row = residual_vs_book(copy, book)
+        assert row["status"] == "warn" and abs(row["details"]["t_alpha"]) < 0.01
+        t = ols_hac(copy, book)["t"]
+        assert abs(t[0]) < 0.01 and t[1] > 1000.0
+        assert residual_vs_book(copy + 0.0005, book)["status"] == "pass"  # a copy plus a real constant return
 
 
 def test_independent_strategy_adds_value() -> None:

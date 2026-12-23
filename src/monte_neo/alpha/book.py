@@ -12,6 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from monte_neo.alpha.attribution_ols import NOISE
 from monte_neo.verify.checks import check
 
 MIN_COMMON = 60
@@ -133,7 +134,8 @@ def residual_vs_book(r: np.ndarray, book: np.ndarray) -> dict[str, Any]:
     for k in range(1, lag + 1):
         g = u[k:].T @ u[:-k]
         s += (1 - k / (lag + 1.0)) * (g + g.T)
-    se = float(np.sqrt(max((xtx_inv @ s @ xtx_inv)[0, 0], 0.0)))
+    # A copy of the book leaves rounding noise as residual, and noise over noise is an arbitrary t: keep the error above it.
+    se = max(float(np.sqrt(max((xtx_inv @ s @ xtx_inv)[0, 0], 0.0))), NOISE * float(r.std()))
     t = float(beta[0] / se) if se > 0 else float("nan")
     details = {"alpha_per_bar": float(beta[0]), "t_alpha": t, "betas": [float(v) for v in beta[1:]], "r2": float(1 - e.var() / r.var()) if r.var() > 0 else 0.0}
     status = "pass" if t >= 2.0 else "warn"

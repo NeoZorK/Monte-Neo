@@ -8,8 +8,10 @@ Thanks for helping improve Monte-Neo. Keep changes small, local-Mac friendly, an
 2. `uv sync --extra apple --extra plot --extra data --extra mcp --extra sign --group dev` (omit `--extra apple` on Linux CI)
 3. Branch from `main`: `feat/…` or `fix/…`
 4. `uv run ruff check .` and `uv run pytest tests/unit -W ignore`
-   - The full unit suite needs macOS with MLX. On Linux, run the verifier suite that CI runs on
-     Python 3.11–3.13: `uv sync --extra mcp --extra sign --group dev`, then
+   - Without MLX (Linux, Windows) the tests that need it are skipped. CI runs the same command on Linux for every pull
+     request; the MLX and Metal tests run once a day on macOS (`.github/workflows/macos.yml`), so run them locally if you
+     touch that code and have an Apple Silicon Mac.
+   - For a quicker check of the verifier only: `uv sync --extra mcp --extra sign --group dev`, then
      `uv run pytest -W ignore tests/traps tests/unit/test_bench_*.py tests/unit/test_verify_*.py tests/unit/test_integrations.py tests/unit/test_maintenance.py`
 5. Open a PR against `main` — CI `test` and `verifier` must be green
 

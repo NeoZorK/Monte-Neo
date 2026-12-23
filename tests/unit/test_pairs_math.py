@@ -110,6 +110,15 @@ def test_half_life_of_a_random_walk_is_not_a_reversion() -> None:
         ur.half_life(np.arange(5.0))
 
 
+@pytest.mark.parametrize("n", [50, 200, 2000])
+@pytest.mark.parametrize("slope", [1.0, 0.1, 0.37, 1e-3, 1e4])
+@pytest.mark.parametrize("level", [0.0, 100.0, 1e5, -7.3])
+def test_half_life_of_a_straight_line_does_not_depend_on_rounding(n: int, slope: float, level: float) -> None:
+    """The true coefficient is 0; its computed sign is rounding noise and differs between platforms."""
+    out = ur.half_life(np.arange(float(n)) * slope + level)
+    assert not out["mean_reverting"] and out["half_life"] == math.inf
+
+
 def test_long_run_variance_of_white_noise_is_its_variance() -> None:
     x = np.random.default_rng(8).standard_normal(20000)
     assert ur.long_run_variance(x, 5) == pytest.approx(1.0, rel=0.1)

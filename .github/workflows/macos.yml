@@ -1,0 +1,66 @@
+name: macOS
+
+# Apple Silicon checks, once a day on main and by hand (run it before every release). They are not part of ci.yml: when
+# GitHub has no free macOS runner, the job is cancelled after 15 minutes in the queue without running a single step, and
+# that must not mark a pull request or main as failed. A failure here with steps in the log is a real one.
+on:
+  schedule:
+    - cron: "43 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Full Apple research stack: MLX/Metal extras, all unit tests and the Trap Suite.
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: "3.11"
+
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra apple --extra plot --extra data --extra mcp --extra sign --group dev
+
+      - name: Run unit tests
+        run: uv run pytest -n auto tests/unit -W ignore
+
+      - name: Run verifier Trap Suite
+        run: uv run pytest -n auto tests/traps -W ignore
+
+  # The portable part (verifier, CLI, MCP server) with the MLX/Metal extra installed: the steps of `portable` in ci.yml.
+  portable:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --python 3.13 --extra mcp --extra sign --extra apple --group dev
+
+      - name: CLI demo and MCP server
+        run: |
+          uv run --no-sync monte-neo --version
+          uv run --no-sync monte-neo verify --demo
+          uv run --no-sync python -c "from monte_neo.mcp.server import build_server; build_server()"
+
+      - name: Verifier tests and Trap Suite
+        run: >-
+          uv run --no-sync pytest -W ignore -q tests/traps tests/unit/test_bench_*.py tests/unit/test_verify_*.py
+          tests/unit/test_discover_cli.py tests/unit/test_no_mlx_fallback.py tests/unit/test_numba_python315.py

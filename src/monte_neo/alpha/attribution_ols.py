@@ -10,6 +10,10 @@ def nw_lag(n: int) -> int:
     return max(1, int(4.0 * (max(n, 1) / 100.0) ** (2.0 / 9.0)))
 
 
+# Residuals below this share of the volatility of ``y`` are rounding noise of the regression.
+NOISE = 1e-9
+
+
 def ols_hac(y: np.ndarray, x: np.ndarray, *, add_const: bool = True) -> dict[str, object]:
     """Regress ``y`` on ``x`` with Bartlett-kernel HAC t-statistics.
 
@@ -38,7 +42,9 @@ def ols_hac(y: np.ndarray, x: np.ndarray, *, add_const: bool = True) -> dict[str
         g = z[k:].T @ z[:-k]
         s += (1.0 - k / (lag + 1.0)) * (g + g.T)
     cov = xtx_inv @ s @ xtx_inv
-    se = np.sqrt(np.maximum(np.diag(cov), 0.0))
+    # An exact fit leaves rounding noise as residual, and noise over noise is an arbitrary t: keep the error above it.
+    floor = NOISE * float(y.std()) * np.sqrt(np.maximum(n * np.diag(xtx_inv), 0.0))
+    se = np.maximum(np.sqrt(np.maximum(np.diag(cov), 0.0)), floor)
     with np.errstate(divide="ignore", invalid="ignore"):
         t = np.where(se > 0, beta / se, np.nan)
     tss = float(((y - y.mean()) ** 2).sum())

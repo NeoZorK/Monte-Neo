@@ -24,7 +24,7 @@ def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool 
     return True if _TOP_LEVEL_MLX.search(text) else None
 
 
-# Research-engine tests that need MLX or the Metal GPU at run time. They run on the macOS CI job;
+# Research-engine tests that need MLX or the Metal GPU at run time. They run in the macOS workflow (macos.yml);
 # on machines without MLX (Linux) they are skipped instead of failing.
 APPLE_ONLY = {
     "tests/unit/legacy_coverage/test_coverage_boost5.py::test_signal_factory_fallbacks",
