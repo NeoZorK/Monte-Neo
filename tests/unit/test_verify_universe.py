@@ -160,13 +160,13 @@ def test_edges(monkeypatch) -> None:
     assert one["status"] == "skip"
     px = np.linspace(100, 120, 300)
     ohlc = {"open": px, "high": px, "low": px, "close": px}
-    real = timing._terminal_return
+    real = timing._outcome
     calls = {"n": 0}
 
     def first_only(o, s, m):  # the real run is finite, every shifted copy is not
         calls["n"] += 1
-        return real(o, s, m) if calls["n"] == 1 else float("nan")
+        return real(o, s, m) if calls["n"] == 1 else (float("nan"), 0.0)
 
-    monkeypatch.setattr(timing, "_terminal_return", first_only)
+    monkeypatch.setattr(timing, "_outcome", first_only)
     res = timing.timing_significance(ohlc, np.ones(300, dtype=np.int64), ExecutionModel(warmup_bars=5))
     assert res["status"] == "skip" and res["n_shifts"] == 0

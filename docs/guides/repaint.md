@@ -33,7 +33,9 @@ The engine always fills a signal on the next bar, so a closed-bar strategy is no
 ## Lint rules and fixes
 
 `repaint_zigzag`, `unconfirmed_pivot` (`find_peaks`, `argrelextrema`), `htf_without_shift` (a `resample(...)`
-aggregate not shifted before it is used on lower-timeframe bars) and `lookahead_on` are warnings. `monte-neo verify
+aggregate not shifted before it is used on lower-timeframe bars), `resample_start_label` (`closed="right"` with the
+label at the bin's start, written out or by default, so the bin's last value is stamped one bin too early) and
+`lookahead_on` are warnings. `monte-neo verify
 --suggest-fix` shifts a higher-timeframe aggregate by one bar and switches `lookahead` off.
 
 ## In `discover`

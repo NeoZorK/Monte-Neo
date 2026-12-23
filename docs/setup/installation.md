@@ -16,7 +16,7 @@ monte-neo --version
 python -c "import monte_neo; print(monte_neo.__version__)"
 ```
 
-Current release: **v0.59.1** (patch: a cut-off registry download is reported as a network error) on [PyPI](https://pypi.org/project/monte-neo/).
+Current release: **v0.60.0** (drawdown in the timing test, 88 traps, no LightGBM dependency) on [PyPI](https://pypi.org/project/monte-neo/).
 
 Docs site: [neozork.github.io/Monte-Neo](https://neozork.github.io/Monte-Neo/).
 
@@ -44,7 +44,7 @@ monte-neo --version
 | `apple` | Metal / MLX on **macOS** (`sys_platform == 'darwin'`) |
 | `plot` | Charts / visualization helpers |
 | `data` | Binance downloader / websocket |
-| `ml` | LightGBM / sklearn / scipy / ta |
+| `ml` | sklearn / statsmodels / scipy / ta |
 | `server` | FastAPI / redis / postgres client |
 | `full` | Kitchen-sink local parity with pre-0.16 installs |
 | `dev` | Pytest stack (+ plot/data/scipy for CI) |
@@ -90,7 +90,7 @@ Safe rehearsal:
 # download the wheel only from TestPyPI, install without resolving deps there
 pip download --no-deps -d /tmp/mn-wheels \
   --index-url https://test.pypi.org/simple/ \
-  monte-neo==0.59.1
+  monte-neo==0.60.0
 pip install --no-deps /tmp/mn-wheels/monte_neo-*.whl
 # runtime deps still come from real PyPI:
 pip install numpy pandas pyarrow numba rich questionary prompt-toolkit pyyaml python-dotenv pybind11

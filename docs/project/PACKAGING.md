@@ -131,7 +131,7 @@ Create a GitHub Environment named `pypi` (optional protection rules). After the 
 | `apple` | MLX + PyObjC Metal/Cocoa (**darwin only** markers) |
 | `plot` | matplotlib / seaborn / mplfinance / plotext / pillow |
 | `data` | binance-connector (downloader / websocket) |
-| `ml` | lightgbm, sklearn, statsmodels, scipy, ta |
+| `ml` | sklearn, statsmodels, scipy, ta |
 | `server` | fastapi, uvicorn, redis, psycopg2-binary |
 | `full` | Explicit kitchen-sink list (local parity with pre-0.16 installs) |
 | `dev` | pytest stack + plot + data (test suite) |
