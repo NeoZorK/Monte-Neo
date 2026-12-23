@@ -16,6 +16,9 @@ Version source of truth: `src/monte_neo/_version.py`.
 - `spread_half_life`: a spread that does not revert at all (a straight line) could be reported with a half-life of
   billions of bars, depending on the sign of a rounding error. Such a spread is now reported as not reverting. The
   status of the check does not change: it was a warning before, too. Found by the first run of the full unit suite on Linux.
+- `residual_vs_book` and the factor attribution: for an exact copy of the book (or of the factors) the residual is rounding
+  noise, and its t-statistic is arbitrary. The check passed for about a third of such copies, so it did not block evidence
+  level 5; it now always warns. Results for any other strategy do not change.
 
 ## [v0.60.0] — 2026-12-23
 
