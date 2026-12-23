@@ -16,6 +16,11 @@ strategy submissions and feedback are welcome. Unchecked items under "Frozen ide
 - [ ] A wider strategy catalog
 - [ ] Your ideas: tell us in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions/categories/ideas)
 
+## v0.60.1 — patch (2026-12-23)
+- [x] `residual_vs_book` and factor attribution: an exact copy of the book never shows residual alpha
+- [x] `spread_half_life`: a straight-line spread is not reported as mean reverting
+- [x] CI: the full unit suite runs on Linux for every pull request; macOS has its own daily workflow
+
 ## v0.60.0 — what readers asked for (2026-12-23)
 - [x] Timing test: the maximum drawdown against the same shifted copies, so "it fell less because it was in cash" is visible
 - [x] Trap Suite: 88 traps + 42 honest controls (zero-phase, Savitzky-Golay, Hodrick-Prescott, seasonal decomposition, windows that mix symbols)

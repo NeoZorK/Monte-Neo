@@ -1,4 +1,4 @@
-# Monte-Neo v0.60.0
+# Monte-Neo v0.60.1
 
 A simplified guide to the Monte-Neo file structure.
 
