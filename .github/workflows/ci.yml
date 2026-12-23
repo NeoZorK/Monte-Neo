@@ -11,13 +11,12 @@ permissions:
   contents: read
 
 jobs:
-  # Full Apple research stack (MLX/Metal extras, all unit tests). macOS runners are expensive: this job runs on pushes to
-  # main and on manual runs, not on every pull request; the portable matrix below keeps one macOS job per pull request.
-  # Intel macOS 11 (Big Sur) and Apple Silicon are also checked locally before every release.
+  # Lint, all unit tests and the Trap Suite, on every pull request and on main. Tests that need MLX or Metal are skipped
+  # here (tests/conftest.py); they run in macos.yml, which is separate because GitHub often has no free macOS runner and
+  # a job that never started would mark this run as failed.
   test:
-    if: github.event_name != 'pull_request'
-    runs-on: macos-15
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -31,7 +30,7 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --extra apple --extra plot --extra data --extra mcp --extra sign --group dev
+        run: uv sync --extra plot --extra data --extra mcp --extra sign --group dev
 
       - name: Lint
         run: uv run ruff check .
@@ -74,8 +73,8 @@ jobs:
         run: uv run pytest -W ignore tests/zoo -q
 
   # Cross-OS and cross-version check of the portable part (verifier, CLI, MCP server): Linux and Windows on Python
-  # 3.11-3.15, macOS (arm64) on one Python version (3.13) to save macOS minutes. Python 3.15 is a beta-supported line:
-  # a failure there is reported but does not fail the run. The MLX/Metal extra is installed on macOS only.
+  # 3.11-3.15; macOS (arm64) runs the same steps in macos.yml. Python 3.15 is a beta-supported line: a failure there is
+  # reported but does not fail the run.
   portable:
     name: portable (${{ matrix.os }}, py${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
@@ -89,13 +88,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-        include:
-          - os: macos-15
-            python-version: "3.13"
-            extras: "--extra apple"
         exclude:
           # NumPy for Python 3.15 on Windows is an experimental MinGW build that crashes on import-time use
-          # (segmentation fault in `monte-neo verify --demo`). Python 3.15 stays covered on Linux and macOS;
+          # (segmentation fault in `monte-neo verify --demo`). Python 3.15 stays covered on Linux;
           # put Windows back when NumPy ships a regular Windows wheel for 3.15.
           - os: windows-latest
             python-version: "3.15"
@@ -113,10 +108,9 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --python ${{ matrix.python-version }} --extra mcp --extra sign ${{ matrix.extras }} --group dev
+        run: uv sync --python ${{ matrix.python-version }} --extra mcp --extra sign --group dev
 
-      - name: Import without Apple frameworks (non-macOS)
-        if: runner.os != 'macOS'
+      - name: Import without Apple frameworks
         run: uv run --no-sync python -c "import sys, monte_neo, monte_neo.verify, monte_neo.mcp; assert 'mlx' not in sys.modules"
 
       - name: CLI demo and MCP server

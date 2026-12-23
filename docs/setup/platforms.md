@@ -19,6 +19,7 @@ Windows is not in the package classifiers until a real Windows run passes. A bes
 3.12 in a linux/amd64 container) installed the wheel and ran `--version`, key generation, file locks and MCP setup, but
 imports and `verify --demo` crashed under the emulation layer, so it proves nothing about Windows and was abandoned.
 Windows containers cannot run on a Mac. GitHub dropped the `macos-14` runner image; the macOS jobs use `macos-15`.
+They run in their own workflow, `.github/workflows/macos.yml`, once a day on `main` and by hand before a release, not on every pull request.
 
 Python 3.15 needed newer pins for the Apple and ML extras (`mlx` 0.32, `scikit-learn` 1.9.1, `scipy` 1.18, `statsmodels` 0.15,
 `matplotlib` 3.11); `uv.lock` carries them.

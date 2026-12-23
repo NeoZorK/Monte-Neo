@@ -5,6 +5,12 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+### Changed
+
+- CI: lint, all unit tests and the Trap Suite now run on Linux for every pull request (before: on macOS, after the merge
+  only). The two macOS jobs moved to their own workflow, `macos.yml`, once a day and by hand before a release: GitHub
+  often had no free macOS runner, and a job that never started marked the whole run on `main` as failed.
+
 ## [v0.60.0] — 2026-12-23
 
 Feature release. A reader asked whether a shallow drawdown is a merit of the signal and how to check it; the timing
