@@ -16,6 +16,13 @@ strategy submissions and feedback are welcome. Unchecked items under "Frozen ide
 - [ ] A wider strategy catalog
 - [ ] Your ideas: tell us in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions/categories/ideas)
 
+## v0.60.0 — what readers asked for (2026-12-23)
+- [x] Timing test: the maximum drawdown against the same shifted copies, so "it fell less because it was in cash" is visible
+- [x] Trap Suite: 88 traps + 42 honest controls (zero-phase, Savitzky-Golay, Hodrick-Prescott, seasonal decomposition, windows that mix symbols)
+- [x] Lint rule `resample_start_label`; no false warning on `groupby().expanding()` and `groupby().rolling()`
+- [x] Claude Code plugin: commit gate for unverified strategy files
+- [x] Security: LightGBM removed from the optional dependencies (never imported by Monte-Neo)
+
 ## v0.59.1 — patch (2026-12-17)
 - [x] `monte-neo registry`: a download cut off by the network is reported as a network error with a hint to retry
 

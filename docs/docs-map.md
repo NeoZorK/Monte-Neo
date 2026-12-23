@@ -1,4 +1,4 @@
-# Monte-Neo v0.59.1
+# Monte-Neo v0.60.0
 
 A simplified guide to the Monte-Neo file structure.
 
@@ -303,7 +303,7 @@ A simplified guide to the Monte-Neo file structure.
 - src/monte_neo/cli/discover_cmd.py - monte-neo discover command
 - docs/guides/frameworks.md - Adapters (vectorbt, Freqtrade, Lean, Zipline, fills), Jupyter display, pandas accessor, pre-commit, badge, Docker image
 - docs/guides/verifier-gaps.md - checks added after the coverage audit and the known-error benchmark with measured rates
-- docs/guides/trap-suite.md - Trap Suite catalogue (83 traps, 36 honest controls) and how to contribute a trap
+- docs/guides/trap-suite.md - Trap Suite catalogue (88 traps, 42 honest controls) and how to contribute a trap
 - src/monte_neo/bench/ - Honesty Bench (verify agent submissions, compare claims, leaderboard; v1 tasks + answer key)
 - src/monte_neo/cli/bench_cmd.py - `monte-neo bench` command
 - scripts/make_example_bench.py - Builds an example bench from the Trap Suite

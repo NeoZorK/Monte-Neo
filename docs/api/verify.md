@@ -116,7 +116,7 @@ lines (`In short`, `Why`).
 | `net_profitability` | economics | total return ≤ 0 after costs |
 | `cost_margin` | economics | break-even cost < 2× the modeled per-side cost (warn) |
 | `delay_sensitivity` | economics | profitable, but loses money with one extra bar of execution delay (warn); skip when not profitable |
-| `timing_significance` | statistics | the net return does not beat 95% of 200 circular shifts of the same positions (warn): the profit comes from market exposure, not timing; skip when not profitable |
+| `timing_significance` | statistics | the net return does not beat 95% of 200 circular shifts of the same positions (warn): the profit comes from market exposure, not timing; the maximum drawdown is compared with the same copies as information (`drawdown_p_value`); skip when not profitable |
 | `sample_size` | statistics | fewer than `min_trades` (default 30) closed trades |
 | `deflated_sharpe` | statistics | Deflated Sharpe < 0.5 (fail) or < 0.95 (warn) |
 | `trials_disclosed` | statistics | `n_trials` not declared (info only) |
@@ -281,6 +281,13 @@ number of trades and the holding periods, and destroys only the timing. The p-va
 share of shifted copies that earn at least as much as the real one. The offsets are fixed,
 so the result is reproducible. Selection over many variants is priced by the Deflated Sharpe,
 not here.
+
+The same copies answer a second question: is the shallow drawdown a merit of the signal? A strategy that sits in
+cash half of the time falls less than the market whatever its entries are, and so do its shifted copies.
+`drawdown_p_value` is the share of copies that fell no further than the strategy (`actual_max_drawdown` against
+`shifted_median_max_drawdown`). It is information only: it does not change the status of the check, the verdict or
+the ARL. A return p-value of 0.01 with a drawdown p-value of 0.3 reads: the entries earn, but the smaller drawdown
+is explained by the time spent out of the market.
 
 ### Why `n_trials` matters
 

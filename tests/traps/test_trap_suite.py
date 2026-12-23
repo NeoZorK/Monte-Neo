@@ -142,6 +142,18 @@ TRAPS = [
     ("tune_on_validation_gap", "random_walk", {"REJECT", "NEEDS_MORE_EVIDENCE", "PASS_WITH_WARNINGS", "PASS"}, {"lookahead_static_lint": "pass"}),
     ("xs_cross_section_norm", "universe", {"REJECT", "NEEDS_MORE_EVIDENCE", "PASS_WITH_WARNINGS", "PASS"}, {"lookahead_static_lint": "pass"}),
     ("xs_point_in_time_members", "universe", {"REJECT", "NEEDS_MORE_EVIDENCE", "PASS_WITH_WARNINGS", "PASS"}, {"lookahead_static_lint": "pass"}),
+    # Two-sided smoothers and decompositions, and their one-sided twins.
+    ("zero_phase_filter", "random_walk", {"REJECT"}, {"lookahead_truncation": "fail", "lookahead_static_lint": "fail"}),
+    ("savgol_centered", "random_walk", {"REJECT"}, {"lookahead_truncation": "fail", "lookahead_perturbation": "fail"}),
+    ("hp_filter_trend", "random_walk", {"REJECT"}, {"lookahead_truncation": "fail", "lookahead_static_lint": "warn"}),
+    ("seasonal_decompose_residual", "random_walk", {"REJECT"}, {"lookahead_truncation": "fail", "lookahead_perturbation": "fail"}),
+    ("xs_rolling_mixed_symbols", "universe", {"REJECT"}, {"lookahead_truncation": "fail", "lookahead_perturbation": "fail"}),
+    ("ewm_two_pass_causal", "random_walk", {"REJECT", "NEEDS_MORE_EVIDENCE", "PASS_WITH_WARNINGS", "PASS"}, {"lookahead_static_lint": "pass"}),
+    ("seasonal_one_sided", "random_walk", {"REJECT", "NEEDS_MORE_EVIDENCE", "PASS_WITH_WARNINGS", "PASS"}, {"lookahead_static_lint": "pass"}),
+    ("xs_rolling_by_symbol", "universe", {"REJECT", "NEEDS_MORE_EVIDENCE", "PASS_WITH_WARNINGS", "PASS"}, {"lookahead_static_lint": "pass"}),
+    ("xs_expanding_by_symbol", "universe", {"REJECT", "NEEDS_MORE_EVIDENCE", "PASS_WITH_WARNINGS", "PASS"}, {"lookahead_static_lint": "pass"}),
+    ("day_running_return", "random_walk", {"REJECT", "NEEDS_MORE_EVIDENCE", "PASS_WITH_WARNINGS", "PASS"}, {"lookahead_static_lint": "pass"}),
+    ("grouper_previous_bucket", "random_walk", {"REJECT", "NEEDS_MORE_EVIDENCE", "PASS_WITH_WARNINGS", "PASS"}, {"lookahead_static_lint": "pass"}),
     # Honest code on damaged data: the data_quality check must speak up.
     ("dip_buyer", "unadjusted_split", {"REJECT"}, {"data_quality": "warn", "lookahead_static_lint": "pass"}),
     ("fade_last_move", "frozen_feed", {"REJECT"}, {"data_quality": "warn", "lookahead_static_lint": "pass"}),
@@ -154,7 +166,8 @@ HONEST = {"tune_on_validation_gap", "high_turnover", "sma_cross", "momentum", "e
           "rolling_apply_span", "hour_open_ref", "expanding_max_breakout",
           "loop_window_breakout", "rolling_polyfit_slope", "loop_slice_crossover", "rsi_loop",
           "expanding_quantile_breakout", "xs_momentum_rank", "xs_equal_weight", "spike_fade",
-          "daily_close_shifted", "day_vwap_running", "expanding_fit_gap", "expanding_winsorize", "merge_asof_daily_shifted", "resample_closed_left_shifted", "vol_target_expanding", "walk_forward_lstsq_gap", "xs_cross_section_norm", "xs_point_in_time_members", "dip_buyer", "fade_last_move", "trend_bars"}
+          "daily_close_shifted", "day_vwap_running", "expanding_fit_gap", "expanding_winsorize", "merge_asof_daily_shifted", "resample_closed_left_shifted", "vol_target_expanding", "walk_forward_lstsq_gap", "xs_cross_section_norm", "xs_point_in_time_members", "dip_buyer", "fade_last_move", "trend_bars",
+          "ewm_two_pass_causal", "seasonal_one_sided", "xs_rolling_by_symbol", "xs_expanding_by_symbol", "day_running_return", "grouper_previous_bucket"}
 # Parameterized strategies exercised through verify_grid (not in TRAPS).
 GRID_STRATEGIES = {"sma_params", "momentum_params"}
 

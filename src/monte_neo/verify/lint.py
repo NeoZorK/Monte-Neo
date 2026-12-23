@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import re
 from typing import Any
 
 from monte_neo.verify.lint_ml import ml_findings
@@ -48,6 +49,8 @@ _DATA_READERS = {
 # Pivots are known only after later bars confirm them; a signal on the pivot bar repaints.
 _PIVOT_FINDERS = {"find_peaks", "find_peaks_cwt", "argrelextrema", "argrelmax", "argrelmin"}
 _HTF_AGGS = {"last", "first", "max", "min", "mean", "sum", "ohlc", "median"}
+# Frequencies whose resample() labels a bin by its start unless told otherwise (weeks, months, quarters and years use the end).
+_START_LABELLED = re.compile(r"\d*(?:min|T|s|S|sec|ms|L|us|U|ns|N|h|H|bh|BH|D|B|C)")
 _NETWORK_MODULES = {"requests", "urllib", "httpx", "aiohttp", "socket", "yfinance", "ccxt", "websocket", "websockets"}
 
 
@@ -111,6 +114,20 @@ def _on_groupby(node: ast.AST) -> bool:
 def _on_resample(node: ast.AST) -> bool:
     """True when ``node`` is ``x.resample(...)`` (the call whose aggregate is taken)."""
     return isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "resample"
+
+
+def _labels_bin_start_closes_right(call: ast.Call) -> bool:
+    """``resample(..., closed="right")`` labelled by the start of the bin: the label is one bin older than the last value in it.
+
+    ``label="left"`` may be written out, or be the default of the frequency (minutes, hours, days).
+    """
+    if not _is_str(_kw(call, "closed"), {"right"}):
+        return False
+    label = _kw(call, "label")
+    if label is not None:
+        return _is_str(label, {"left"})
+    freq = call.args[0] if call.args else _kw(call, "rule")
+    return isinstance(freq, ast.Constant) and isinstance(freq.value, str) and _START_LABELLED.fullmatch(freq.value) is not None
 
 
 # Rules about one future-reading value: harmless when that value is assigned and never read.
@@ -410,7 +427,7 @@ class _Visitor(ast.NodeVisitor):
         if isinstance(node.func, ast.Attribute) and node.func.attr == "shift":
             inner = node.func.value
             while isinstance(inner, ast.Call | ast.Attribute):
-                if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Attribute) and inner.func.attr in _HTF_AGGS and _on_resample(inner.func.value):
+                if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Attribute) and inner.func.attr in _HTF_AGGS | {"agg", "aggregate"} and _on_resample(inner.func.value):
                     self._shifted.add(id(inner))
                 inner = inner.func if isinstance(inner, ast.Call) else inner.value
         called = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
@@ -423,6 +440,19 @@ class _Visitor(ast.NodeVisitor):
             and id(node) not in self._shifted
         ):
             self._add(node, "htf_without_shift", "warn", "a higher-timeframe bar is used on lower-timeframe bars before it closed: shift(1) the resampled series before aligning it back")
+        if (
+            isinstance(node.func, ast.Attribute)
+            and node.func.attr in _HTF_AGGS | {"agg", "aggregate"}
+            and isinstance(node.func.value, ast.Call)
+            and _on_resample(node.func.value)
+            and id(node) not in self._shifted
+            and _labels_bin_start_closes_right(node.func.value)
+        ):
+            self._add(
+                node.func.value, "resample_start_label", "warn",
+                'resample(closed="right") with the label at the bin\'s start stamps the last value of the bin one bin too early: '
+                'use label="right", or shift(1) the result before aligning it back',
+            )
         if self._functions == 0 and isinstance(node.func, ast.Attribute) and node.func.attr in _TRAIN_METHODS:
             self._add(
                 node, "import_time_fit", "warn",
@@ -475,7 +505,8 @@ class _Visitor(ast.NodeVisitor):
             ):
                 self._add(node, "reversed_cumulative", "fail", f"{attr} over a reversed series accumulates future values")
             elif attr in _GROUP_AGGS and _on_groupby(node.func.value) and not _grouped_by_timestamp(node.func.value):
-                if id(node) not in self._shifted_aggs:
+                # groupby(...).expanding().mean() and .rolling(20).mean() read the group's past only.
+                if id(node) not in self._shifted_aggs and not self._on_window(node.func.value):
                     self._add(node, "group_aggregate", "warn", f"groupby().{attr}() includes later rows of each group; shift(1) to use completed groups")
             elif attr == "sort_values" and not node.args and _kw(node, "by") is None:
                 self._add(node, "full_sample_rank", "warn", "sort_values over the whole series orders bars by future values too")

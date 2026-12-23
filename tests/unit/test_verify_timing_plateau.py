@@ -56,6 +56,36 @@ def test_drift_without_timing_is_a_warning() -> None:
     assert any(a.startswith("The profit comes from market exposure") for a in report["next_actions"])
 
 
+def test_a_shallow_drawdown_from_sitting_in_cash_is_not_called_timing() -> None:
+    """Random entries that are in the market half of the time fall less than the market, and so do their shifted copies."""
+    df = _market(0.0002)
+    rng = np.random.default_rng(5)
+    sig = np.repeat(rng.integers(0, 2, len(df) // 20 + 1), 20)[: len(df)]
+    res = timing_significance(_ohlc(df), sig, CHEAP)
+    hold = timing_significance(_ohlc(df), np.ones(len(df), dtype=np.int64), CHEAP)
+    assert res["actual_max_drawdown"] < hold["actual_max_drawdown"]
+    assert res["shifted_median_max_drawdown"] < hold["actual_max_drawdown"]
+    assert res["drawdown_p_value"] > 0.05
+
+
+def test_drawdown_p_value_is_small_when_the_signal_avoids_the_falls() -> None:
+    df = _market(0.0, phi=0.2)
+    sig = np.sign(df["close"].diff()).fillna(0).to_numpy().astype(np.int64)
+    res = timing_significance(_ohlc(df), sig, CHEAP)
+    assert res["drawdown_p_value"] <= 0.05
+    assert res["actual_max_drawdown"] < res["shifted_median_max_drawdown"]
+    summary = rows.timing_row(res)["summary"]
+    assert "max drawdown" in summary and f"p {res['drawdown_p_value']:.3f}" in summary
+
+
+def test_the_drawdown_never_changes_the_status() -> None:
+    row = {
+        "status": "pass", "share_beaten": 0.99, "n_shifts": 200, "p_value": 0.01,
+        "actual_max_drawdown": 0.5, "shifted_median_max_drawdown": 0.4, "drawdown_p_value": 0.9,
+    }
+    assert rows.timing_row(row)["status"] == "pass"
+
+
 def test_timing_skips() -> None:
     short = _market(0.0, n=15)  # shifts must start 10 bars away and end 10 bars before the end
     assert timing_significance(_ohlc(short), np.ones(15, dtype=np.int64), CHEAP)["status"] == "skip"

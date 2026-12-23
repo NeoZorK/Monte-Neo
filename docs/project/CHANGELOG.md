@@ -5,12 +5,40 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+## [v0.60.0] — 2026-12-23
+
+Feature release. A reader asked whether a shallow drawdown is a merit of the signal and how to check it; the timing
+test now answers. Verdicts and ARL do not change: the new numbers are information, the new lint rule is a warning.
+
 ### Added
 
+- `timing_significance`: the maximum drawdown is compared with the same 200 shifted copies of the positions
+  (`actual_max_drawdown`, `shifted_median_max_drawdown`, `drawdown_p_value`, and a sentence in the summary). A strategy
+  that is often in cash falls less than the market whatever its signal does; its shifted copies show how much of the
+  shallower drawdown that explains. The status of the check still depends on the return only.
+- Trap Suite: five traps and six honest controls, now 88 and 42. Traps: `zero_phase_filter` (`filtfilt`),
+  `savgol_centered` (`savgol_filter`), `hp_filter_trend` (`hpfilter`), `seasonal_decompose_residual`
+  (`seasonal_decompose`), `xs_rolling_mixed_symbols` (a rolling window without `groupby("symbol")`). All five are
+  rejected by the probes. (#82, #83, #84, #85)
+- Lint rule `resample_start_label`: `resample(closed="right")` whose label is the start of the bin, written out or by the
+  default of the frequency, stamps the last value of a bin one bin too early. (#86)
 - Claude Code plugin: a commit gate hook. Claude cannot `git commit` a strategy file (one that defines `signal(...)`)
   until that exact content has been verified in the session with `verify_strategy`, `verify_grid` or
   `monte-neo verify --strategy`. A person can switch it off with `MONTE_NEO_COMMIT_GATE=off`. The hook fails open
   on any unexpected error.
+
+### Fixed
+
+- Lint: `groupby("symbol")["close"].expanding().mean()`, `.rolling(n)` and `.ewm(...)` inside a group no longer get the
+  `group_aggregate` warning; they read only the past of the group.
+- Documentation: the lint has 35 rules (the text still said 23).
+- CI: the macOS job runs its tests in parallel; run serially it took up to 1,169 s of a 1,200 s limit.
+
+### Removed
+
+- LightGBM from the `ml` and `full` extras. Monte-Neo never imported it, and every published version up to 4.7.0 has
+  CVE-2026-92786 (out-of-bounds write when a crafted model file is used for SHAP prediction). A LightGBM model still
+  drops into the fit/predict protocol: install it yourself.
 
 ## [v0.59.1] — 2026-12-17
 

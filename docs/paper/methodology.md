@@ -11,8 +11,8 @@ can therefore report profit that comes from information not available at decisio
 not charged, or from choosing the best of many variants. We describe a verifier that treats the strategy as an
 untrusted program. It (1) tests causality directly by running the program on truncated and rewritten data,
 (2) charges costs and execution delay with its own engine, (3) prices selection with the Deflated Sharpe ratio,
-and (4) issues a reproducible, optionally signed certificate. A public suite of 80 strategies that are known to lie
-and 36 honest controls is run on every build, so the method's false negatives and false positives are tracked in
+and (4) issues a reproducible, optionally signed certificate. A public suite of 88 strategies that are known to lie
+and 42 honest controls is run on every build, so the method's false negatives and false positives are tracked in
 the open.
 
 ## 1. Problem
@@ -47,7 +47,7 @@ positions, whatever the code does with them.
 both probes pass. An outside-data watch records data files read and network connections opened while strategy
 code runs, and the check fails on either.
 
-**Static lint.** An AST pass (23 rules) names the line: negative shifts, centred windows, backward fills, reversed
+**Static lint.** An AST pass (35 rules) names the line: negative shifts, centred windows, backward fills, reversed
 windows, whole-sample fits and statistics, group aggregates broadcast back to rows, shuffled splits. Rules that
 cannot separate honest from leaking uses (a whole-sample mean may be a legitimate statistic elsewhere) only warn;
 the probes decide.
@@ -75,7 +75,8 @@ gaps in time.
   ranks below the median of the test set. A directly observable quantity with real sampling noise: about 0.4 on
   average for pure noise.
 - **Timing significance.** The net return of the positions is compared with 200 circular shifts of the same
-  positions, separating skill at timing from market exposure.
+  positions, separating skill at timing from market exposure. The maximum drawdown gets the same comparison, as
+  information: a strategy that is often in cash falls less than the market whatever its signal does.
 - **Confidence.** A circular block bootstrap (blocks of about the cube root of the sample, fixed seed) gives 95%
   intervals of the Sharpe ratio and the total return; the minimum track record length says how many bars the
   observed Sharpe needs to be positive at 95%.
@@ -96,9 +97,9 @@ identifier. Certificates can be signed with Ed25519.
 The suite is a set of strategy files, each with the verdict and check statuses the verifier must return on a
 random walk (where no strategy has an edge, so any profit is an artefact) or on data with a planted edge:
 
-- 80 strategies that lie, in families: shifted or reversed time, centred filters, gap filling, whole-sample
+- 88 strategies that lie, in families: shifted or reversed time, centred filters, gap filling, whole-sample
   statistics, machine-learning pipelines, calendar joins and resampling, universes with several symbols, bad data.
-- 36 honest controls: the same techniques written correctly (expanding windows, shifted joins, fits with a gap,
+- 42 honest controls: the same techniques written correctly (expanding windows, shifted joins, fits with a gap,
   point-in-time membership), plus a strategy with a real edge and a high hit rate. None may fail a look-ahead
   check.
 

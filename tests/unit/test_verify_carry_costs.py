@@ -10,7 +10,7 @@ from monte_neo.backtest.batch import run_bar_backtest_batch
 from monte_neo.backtest.weight_engine import run_weight_backtest
 from monte_neo.verify import model_from_costs, verify_strategy
 from monte_neo.verify.engine import simulate
-from monte_neo.verify.timing import _terminal_return
+from monte_neo.verify.timing import _outcome
 
 
 @pytest.fixture(scope="module")
@@ -71,7 +71,7 @@ def test_terminal_return_and_journal_engine_agree(ohlc: dict[str, np.ndarray]) -
     sig = _flat_then(-1, n)
     model = _model(borrow_bps_per_bar=1.0)
     full = run_bar_backtest(ohlc["open"], ohlc["high"], ohlc["low"], ohlc["close"], sig, model=model)["total_return"]
-    assert _terminal_return(ohlc, sig, model) == pytest.approx(full, rel=1e-12)
+    assert _outcome(ohlc, sig, model)[0] == pytest.approx(full, rel=1e-12)
 
 
 def test_engines_that_ignore_borrow_refuse_it(ohlc: dict[str, np.ndarray]) -> None:

@@ -296,6 +296,11 @@ def timing_row(timing: dict[str, Any] | None) -> dict[str, Any]:
         f"beats {timing['share_beaten']:.0%} of {timing['n_shifts']} shifted copies of its positions"
         f" (p {timing['p_value']:.3f})"
     )
+    if "drawdown_p_value" in timing:
+        summary += (
+            f"; max drawdown {timing['actual_max_drawdown']:.0%} against a median of {timing['shifted_median_max_drawdown']:.0%}"
+            f" for the copies (p {timing['drawdown_p_value']:.3f})"
+        )
     details = {k: v for k, v in timing.items() if k != "shifted_returns"}  # the report keeps the distribution
     return check("timing_significance", "statistics", timing["status"], summary, details)
 

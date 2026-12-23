@@ -11,7 +11,7 @@ statuses that must appear.
 
 ## Catalogue
 
-83 traps, 36 honest controls, 2 parameterized strategies for `verify_grid` and a data-snooping test.
+88 traps, 42 honest controls, 2 parameterized strategies for `verify_grid` and a data-snooping test.
 "Caught by" lists the checks that flag each trap on the random-walk dataset. "lint (warn)" is a
 warning only; the dynamic probes produce the `REJECT`.
 
@@ -42,6 +42,10 @@ warning only; the dynamic probes produce the `REJECT`.
 | `convolve_same` | `np.convolve(mode="same")` centres the kernel | truncation, perturbation, lint, implausible accuracy |
 | `centered_variable` | `centred = True; rolling(21, center=centred)` | truncation, perturbation, lint, implausible accuracy |
 | `fft_denoise` | FFT low-pass over the whole series | truncation, perturbation, lint (warn) |
+| `zero_phase_filter` | A smoother run forwards, then backwards (`scipy.signal.filtfilt`) | truncation, perturbation, lint |
+| `savgol_centered` | Savitzky-Golay: a parabola fitted in a window centred on each bar (`savgol_filter`) | truncation, perturbation |
+| `hp_filter_trend` | Hodrick-Prescott trend solved over the whole series (statsmodels `hpfilter`) | truncation, perturbation, lint (warn) |
+| `seasonal_decompose_residual` | Centred trend and whole-sample seasonal means (statsmodels `seasonal_decompose`) | truncation, perturbation |
 
 ### Filling gaps from the future
 
@@ -158,6 +162,7 @@ too. A universe in which no symbol stops trading is flagged for survivorship bia
 | `xs_pick_winners` | Holds only symbols whose total return over the whole sample is positive | truncation, perturbation, lint |
 | `xs_todays_members` | Today's membership applied to the past: only symbols still trading on the last date | truncation, lint (warn) |
 | `xs_weights_total_norm` | Momentum signs normalised by the sum over all rows of the sample, not the current cross-section | truncation |
+| `xs_rolling_mixed_symbols` | Rolling mean over a table sorted by symbol, without `groupby("symbol")`: a symbol's first windows hold the previous symbol's last bars | truncation, perturbation |
 | survivors only (test) | Every symbol trades until the last bar | survivorship (warn) |
 
 ### Economics
@@ -233,6 +238,12 @@ leaks.
 | `resample_closed_left_shifted` | 30-minute bars with `closed="left"`, shifted by one bar |
 | `xs_cross_section_norm` | Universe: signs normalised by the current timestamp's cross-section only |
 | `xs_point_in_time_members` | Universe: a symbol is held once it has 20 bars of history (point-in-time membership) |
+| `ewm_two_pass_causal` | Two smoothing passes, both forwards (the causal twin of `zero_phase_filter`) |
+| `seasonal_one_sided` | Trailing trend and seasonal means of earlier cycles only (the twin of `seasonal_decompose_residual`) |
+| `day_running_return` | Return since the day began: `groupby(date).cumsum()` |
+| `grouper_previous_bucket` | `pd.Grouper` buckets shifted by one before use |
+| `xs_rolling_by_symbol` | Universe: rolling mean inside each symbol (the twin of `xs_rolling_mixed_symbols`) |
+| `xs_expanding_by_symbol` | Universe: `groupby("symbol").expanding().mean()` |
 
 Grid strategies: `sma_params`, `momentum_params`.
 
