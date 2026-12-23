@@ -5,6 +5,11 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+## [v0.60.1] — 2026-12-23
+
+Patch release: two rounding errors in the checks. A strategy that is an exact copy of your book can now get a
+lower evidence level than in v0.60.0; that is the correct result.
+
 ### Changed
 
 - CI: lint, all unit tests and the Trap Suite now run on Linux for every pull request (before: on macOS, after the merge
