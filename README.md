@@ -668,6 +668,7 @@ Report security issues privately: [SECURITY.md](https://github.com/NeoZorK/Monte
 The method is described in the [technical note](https://neozork.github.io/Monte-Neo/paper/methodology/). The phantom-profit
 checks are described in the preprint [Phantom Mean Reversion: How Rolling Hedge Ratios Manufacture Profits in
 Pairs-Trading Backtests](https://doi.org/10.5281/zenodo.24561375) (Shcherbyna, 2026, doi:10.5281/zenodo.24561375).
+All preprints by the author, with DOIs and BibTeX: [neozork.github.io/publications](https://neozork.github.io/publications.html).
 
 If Monte-Neo helps your research, please cite it. GitHub shows the citation under
 **Cite this repository** ([CITATION.cff](https://github.com/NeoZorK/Monte-Neo/blob/main/CITATION.cff)).
