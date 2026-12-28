@@ -36,6 +36,8 @@ but no static lint and no truncation probe can see it: the leak is in the clock,
 | The edge lives in instant execution | With `--order-latency-ms` the plain backtest turns into a loss and the verdict is `REJECT` |
 | A leader feed arrives after the follower moved (latency arbitrage) | `arrival_lookahead` warns when a strategy that trades one instrument on the move of another earns only on exchange time |
 | The strategy reads the future of its own bars (`shift(-1)`) | The look-ahead probes of `verify_strategy` run on the arrival bars and `REJECT` it: this leak exists on every clock |
+| The profit needs orders that fill almost at once | `order_latency_tolerance` warns and names the extra order delay in ms where the profit vanishes |
+| The profit is the mid price | `--fill-price touch` fills buys at the best ask and sells at the best bid; `REJECT` when nothing is left |
 | Costs ignore the spread | `spread_cost` warns when the modeled slippage is below the half-spread a taker pays |
 | The recording itself is unreliable | `quote_quality` warns about crossed quotes, negative latency, rows that did not parse and **bursty latency** |
 
@@ -107,6 +109,38 @@ def signal(df):                                   # df.close is LAG@SIM, df.LEAD
 On the synthetic pair the follower repeats the leader 30 ms later. With a leader that reaches the machine in 1 to 5 ms the edge
 survives; with a leader 30 ms late or more the exchange-time profit turns into a loss on arrival time and `arrival_lookahead` warns.
 
+## Signal on one venue, fill on another
+
+By default fills are priced on the mid of the next bar. `--fill-price touch` fills a buy at the best ask and a sell at the best
+bid **of the traded symbol**, taken from its own quotes at decision time plus the order delay. Together with `--feeds` this is the
+cross-venue case: a move on venue A triggers, the order fills on the book of venue B some milliseconds later.
+
+```bash
+monte-neo verify --quotes both.csv --strategy lead_lag.py --symbol BTCUSDT@BYBIT --feeds BTCUSDT@BINANCE \
+    --bar-ms 10 --fill-price touch --order-latency-ms 50 --commission-bps 1 --slippage-bps 0
+```
+
+A reader described a backtest on two venues that turned from profit to loss when the entry delay went from 50 to 80 ms at 1 bp per
+side. The same shape on synthetic feeds (the follower repeats the leader 70 ms later, half-spread 1 bp, commission 1 bp per side,
+`tests/traps/test_fill_traps.py`):
+
+| Order delay | Fills at the mid | Fills at the bid or ask |
+|---|---|---|
+| 0 ms | +26.3% | +16.6% |
+| 50 ms | +12.2% | +3.5% |
+| 80 ms | -8.5% | -15.6% |
+
+`order_latency_tolerance` runs this scan for you: it keeps the decisions, moves every order 10 to 250 ms later and names the delay
+where the profit is gone. It warns when that delay is within a slow day: one observed p95 of the data latency, or one more
+modelled order delay, whichever is longer.
+
+**Replay your own order delays.** A constant hides the slow orders. `--order-latency-log orders.csv` takes measured delays
+(`timestamp` and `latency_ms`, or `sent` and `filled` times) and gives every order the last delay measured before its decision. The
+latency Monte Carlo then redraws the order delays as well. The certificate stores the hash of the log, and `--recheck` asks for it.
+
+The strategy still decides at the end of a bar, so a trigger between two bars waits for the bar to close: use a `--bar-ms` that is
+short next to your delay. Entry and exit are on the same instrument; a trade with one leg on each venue is not modelled.
+
 ## Record your own latency
 
 Latency is a property of your machine and your network, so measure it where the strategy will run:
@@ -130,9 +164,10 @@ quantized to 1 ms.
 | `net_profitability` | `fail` | The plain backtest loses money after costs: `REJECT`, as in `verify_strategy` |
 | `arrival_lookahead` | `warn` | The profit does not survive binning by arrival time |
 | `latency_tolerance` | `warn` | One more observed p95 of delay erases the profit |
+| `order_latency_tolerance` | `warn` | One slow day of order delay erases the profit |
 | `latency_monte_carlo` | `warn` | More than half of the latency redraws lose money |
-| any of the three | `skip` | There is no profit to lose: the strategy does not earn on the plain backtest |
-| any of the three | `pass` | The profit did not turn negative; `retained` in the details says how much is left (a 15% retained still passes: read it) |
+| any of the four | `skip` | There is no profit to lose: the strategy does not earn on the plain backtest |
+| any of the four | `pass` | The profit did not turn negative; `retained` in the details says how much is left (a 15% retained still passes: read it) |
 
 ## What sets it apart
 
@@ -149,7 +184,7 @@ To our knowledge, no other independent verifier checks arrival-time look-ahead.
 
 - **Experimental.** The checks warn and do not fail the verdict; the honest-strategy controls (several seeds, three latency levels and an order delay) ran on synthetic data.
 - **One traded instrument per run.** Pick it with `--symbol`; other feeds are read through `--feeds`. A strategy that trades several instruments at once is not supported.
-- **Information latency plus a fixed order delay.** `--order-latency-ms` delays every fill by a constant. **Queue position and partial fills are not modelled, on purpose:** they need the order book and the trade prints and a passive-order model, and a rough formula would give false precision. Fills are taker orders at the mid, so market-making (passive-order) strategies are out of scope. Every certificate lists these assumptions in `assumptions`.
+- **Order delay is a constant or a replayed log.** `--order-latency-ms` delays every fill by a constant; `--order-latency-log` replays measured delays (with `--fill-price touch`). **Queue position and partial fills are not modelled, on purpose:** they need the order book and the trade prints and a passive-order model, and a rough formula would give false precision. Fills are taker orders for the full size, at the mid or (`--fill-price touch`) at the best bid or ask; the size shown there is not checked. So market-making (passive-order) strategies are out of scope. Every certificate lists these assumptions in `assumptions`.
 - **Bars from the mid price.** The strategy sees `open, high, low, close` of the mid and `volume`, the count of quotes.
 - **The strategy file runs with your permissions,** as with `verify_strategy`; the `--isolate` sandbox does not apply to `--quotes` yet.
 - **The look-ahead probes run on the arrival bars** (`--no-probes` skips them), so a strategy that reads the future of its bars is caught; the statistical checks of `verify_strategy` (Deflated Sharpe, timing test) do not run.

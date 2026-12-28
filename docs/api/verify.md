@@ -325,6 +325,7 @@ market **does** (bars binned by stamp). A plain backtest is the special case wit
 | `quote_quality` | Are the quotes usable? Crossed (`bid > ask`), non-positive, negative latency, rows that did not parse, quotes that arrive out of order, latency p50/p95/p99 (per venue when known), share older than 20 ms, and bursty latency (p99 more than 20 times the median, from 100 quotes up: messages queue on the path and arrive in bursts, so the arrival checks would measure your network) | `warn` for broken data, else `pass` |
 | `arrival_lookahead` | Profit with zero latency against profit on arrival-time information. `warn` when profitable on the exchange clock and not on the arrival clock | `pass`, `warn`, `skip` |
 | `latency_tolerance` (`latency_scan`) | Profit when data arrives 0, 5, 20, 50, 100, 250 ms and one more observed p95 later; reports the delay at which the profit vanishes (the smallest extra delay whose return and the next scanned delay's return are both not positive: one noisy point of a thin edge does not count) | `warn` when one more p95 of delay erases the profit |
+| `order_latency_tolerance` (`order_latency_scan`) | The same decisions with every order filled 10 to 250 ms later; reports the extra order delay at which the profit vanishes | `warn` when a slow day (one p95 of data latency, or one more modelled order delay) erases the profit |
 | `latency_monte_carlo` | The latency of each quote is redrawn from the observed latencies (inside its venue), 200 draws, seed 42; returns p5, median, p95 and the probability of a loss | `warn` when most draws lose while the observed sample earns |
 
 ### One certificate: `verify_quotes`, `--quotes`, the MCP tool
@@ -343,13 +344,14 @@ report = verify_quotes("quotes.csv", strategy="my_strategy.py", bar_ms=1000)
 
 `signal(df)` gets bars of `open, high, low, close, volume` (mid price; `volume` counts quotes) and returns positions,
 the same contract as `verify_strategy`. The certificate holds `quote_quality`, `net_profitability` (a plain backtest
-on the exchange clock: a loss is `fail`, so `REJECT`, as in `verify_strategy`), `arrival_lookahead`, `latency_tolerance`
-and `latency_monte_carlo`. A `latency` section carries the numbers, and the HTML report draws the return against the
-extra delay. Costs default to 5 + 5 bps per side on the CLI (as everywhere); a strategy on 10 ms bars needs its real ones.
+on the exchange clock: a loss is `fail`, so `REJECT`, as in `verify_strategy`), `arrival_lookahead`, `latency_tolerance`,
+`order_latency_tolerance` and `latency_monte_carlo`. A `latency` section carries the numbers, and the HTML report draws the return against the
+extra delay. `fill_price="touch"` (`--fill-price touch`) fills buys at the best ask and sells at the best bid of the traded symbol at
+decision time plus the order delay, also when the signal comes from another venue in `feeds`; `order_latency_log` replays measured
+order delays ([guide](../guides/arrival-time.md#signal-on-one-venue-fill-on-another)). Costs default to 5 + 5 bps per side on the CLI (as everywhere); a strategy on 10 ms bars needs its real ones.
 
 Limits: one traded instrument per run (`--symbol`, other feeds through `--feeds`); the look-ahead probes of `verify_strategy` run on the arrival bars (`--no-probes` skips them) but its statistical checks do not;
-`--recheck` does not take quotes yet, rerun `verify_quotes` on the same file to reproduce a certificate (the
-certificate id is stable for the same quotes, code and settings); the strategy file runs with your permissions.
+`--recheck CERT --quotes FILE --strategy FILE` reproduces a quote certificate (plus `--order-latency-log` when it used one); the strategy file runs with your permissions.
 
 ### Real latency: the quote recorder
 
@@ -371,8 +373,8 @@ ends the recording: the rows received so far are written and `stopped_early_by` 
 Reading the numbers, and what they are not:
 
 * The bar grid is shared by both clocks, so the two runs see the same number of bars. Empty bars repeat the previous close.
-* Fills are priced on the exchange-clock mid: the latency is the strategy's information delay, not the order's delay to
-  the venue. Order latency, queue position and partial fills are not modelled.
+* Fills are priced on the exchange-clock mid, or at the best bid or ask with `fill_price="touch"`. The latency in the quotes is the
+  strategy's information delay; the order's delay is `order_latency_ms` or a log. Queue position and partial fills are not modelled.
 * `pass` only means the profit did not turn negative; `retained` in the details says how much of it is left.
   A 15% `retained` still passes: read it before trusting the strategy.
 * A strategy that does not earn on the exchange clock is `skip`: there is no profit to lose.
@@ -381,6 +383,17 @@ Reading the numbers, and what they are not:
   200 draws on 100 ms bars (100 000 bars) 7 s, and on 20 ms bars (500 000 bars) 11 s. The cost is the strategy's own
   `signal(df)` run once per draw, not the number of quotes.
 * Bar length is your choice (`bar_ms`); the checks matter when it is not much longer than the latency.
+
+## Audit the fill prices of another engine: `audit_fills`
+
+```python
+from monte_neo.verify import audit_fills       # CLI: verify --ohlcv bars.csv --fills fills.csv, MCP: audit_fills
+
+report = audit_fills("bars.csv", "fills.csv")  # fills: timestamp, price, quantity[, side][, fee]
+```
+
+Returns a `strategy-verdict/1` certificate with `fill_in_bar_range`, `fill_best_price`, `fill_signal_close`, `fill_repricing`,
+`fill_costs` and `fill_volume`. What each one asks, and what bars cannot show: [Execution price](../guides/execution-price.md).
 
 ## Grid search inside the verifier: `verify_grid`
 

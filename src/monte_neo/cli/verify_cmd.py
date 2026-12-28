@@ -60,10 +60,24 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--latency-model", help="Assume the data latency instead of reading it: constant:MS or lognormal:MEDIAN_MS,P95_MS (the quotes may have no latency column)")
     p.add_argument("--no-probes", action="store_true", help="Skip the look-ahead probes that run on the arrival bars with --quotes")
     p.add_argument("--order-latency-ms", type=float, default=0.0, help="Delay from the decision to the fill in ms for --quotes (default 0: only the data latency counts)")
+    p.add_argument(
+        "--fill-price", choices=["mid", "touch"], default="mid",
+        help="For --quotes: fill at the mid of the next bar (default), or at the touch: the best ask (buys) or best bid (sells) of the traded symbol at decision time + order delay",
+    )
+    p.add_argument(
+        "--order-latency-log", metavar="FILE",
+        help="For --quotes with --fill-price touch: replay measured order delays (timestamp, latency_ms; or sent, filled) instead of one constant",
+    )
     p.add_argument("--latency-samples", type=int, default=200, help="Latency draws for the --quotes Monte Carlo (default 200)")
     p.add_argument("--n-trials", type=int, default=None, help="How many variants were tried before this one")
     p.add_argument("--profile", metavar="ID", help="Strategy type (trend_cta, mean_reversion, pairs_stat_arb, carry, cross_sectional, buy_and_hold, allocation_risk_parity, market_neutral, short_volatility, event_driven, options): adds a coverage block to the certificate; it never changes the verdict")
     p.add_argument("--options", metavar="FILE", help="Verify a table of option trades (date, expiry, right, strike, qty, fill_price; optional bid, ask, underlying_price, iv_used, iv_asof, exit_price, exit_date, ex_div_date, dividend, underlying_at_expiry): fills against the spread, as-of volatility, tail stress, assignment, margin, dividends")
+    p.add_argument(
+        "--fills", metavar="FILE",
+        help="Audit the fill prices a backtest reports (timestamp, price, quantity, optional side and fee) against the bars in --ohlcv: impossible prices, the bar's low and high, the signal bar's close, no costs, no volume",
+    )
+    p.add_argument("--fill-at", choices=["auto", "open", "close"], default="auto", help="For --fills: when the order was decided, before the bar it fills on (open) or from that bar's close (close); default auto")
+    p.add_argument("--demo-fills", action="store_true", help="Try the fill audit with no files: one rule on pure noise, booked at the signal bar's close and at the next open")
     p.add_argument("--equity", type=float, metavar="USD", help="For --options: account equity, to size the stress loss and the margin")
     p.add_argument("--rate", type=float, default=0.0, help="For --options: risk-free rate of the stress model (default 0)")
     p.add_argument("--dividend-yield", type=float, default=0.0, help="For --options: dividend yield of the stress model (default 0)")
@@ -444,6 +458,14 @@ def run(args: argparse.Namespace, console: Console | None = None) -> int:
         from monte_neo.cli.options_cmd import run_options
 
         return run_options(args, console)
+    if args.demo_fills:
+        from monte_neo.cli.fills_cmd import run_fills_demo
+
+        return run_fills_demo(console)
+    if args.fills:
+        from monte_neo.cli.fills_cmd import run_fills
+
+        return run_fills(args, console)
     if args.legs:
         from monte_neo.cli.legs_cmd import run_legs
 

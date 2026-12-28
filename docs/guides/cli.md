@@ -1,6 +1,6 @@
 # All commands
 
-Every command of `monte-neo`, with its options as printed by `--help` (version 0.60.1).
+Every command of `monte-neo`, with its options as printed by `--help` (version 0.61.0).
 
 | Command | What it does |
 |---|---|
@@ -34,13 +34,14 @@ Verify a trading-strategy backtest.
 usage: monte-neo verify [-h] [--ohlcv OHLCV] [--signals SIGNALS | --strategy STRATEGY]
                         [--quotes QUOTES] [--bar-ms BAR_MS] [--symbol SYMBOL] [--feeds FEEDS]
                         [--latency-model LATENCY_MODEL] [--no-probes]
-                        [--order-latency-ms ORDER_LATENCY_MS]
-                        [--latency-samples LATENCY_SAMPLES] [--n-trials N_TRIALS]
-                        [--profile ID] [--options FILE] [--equity USD] [--rate RATE]
-                        [--dividend-yield DIVIDEND_YIELD] [--list-profiles] [--ledger [PATH]]
-                        [--trials-from SPEC] [--policy FILE] [--model-cutoff YYYY-MM]
-                        [--events FILE] [--events-delay SECONDS] [--returns FILE]
-                        [--returns-dir DIR] [--legs FILE] [--carry FILE]
+                        [--order-latency-ms ORDER_LATENCY_MS] [--fill-price {mid,touch}]
+                        [--order-latency-log FILE] [--latency-samples LATENCY_SAMPLES]
+                        [--n-trials N_TRIALS] [--profile ID] [--options FILE] [--fills FILE]
+                        [--fill-at {auto,open,close}] [--demo-fills] [--equity USD]
+                        [--rate RATE] [--dividend-yield DIVIDEND_YIELD] [--list-profiles]
+                        [--ledger [PATH]] [--trials-from SPEC] [--policy FILE]
+                        [--model-cutoff YYYY-MM] [--events FILE] [--events-delay SECONDS]
+                        [--returns FILE] [--returns-dir DIR] [--legs FILE] [--carry FILE]
                         [--carry-costs SPOT,PERP] [--carry-capital-apr RATE]
                         [--carry-leverage X] [--carry-margin-policy JSON]
                         [--carry-universe-rule JSON] [--carry-reference COIN]
@@ -92,6 +93,13 @@ options:
   --order-latency-ms ORDER_LATENCY_MS
                         Delay from the decision to the fill in ms for --quotes (default 0:
                         only the data latency counts)
+  --fill-price {mid,touch}
+                        For --quotes: fill at the mid of the next bar (default), or at the
+                        touch: the best ask (buys) or best bid (sells) of the traded symbol at
+                        decision time + order delay
+  --order-latency-log FILE
+                        For --quotes with --fill-price touch: replay measured order delays
+                        (timestamp, latency_ms; or sent, filled) instead of one constant
   --latency-samples LATENCY_SAMPLES
                         Latency draws for the --quotes Monte Carlo (default 200)
   --n-trials N_TRIALS   How many variants were tried before this one
@@ -104,6 +112,14 @@ options:
                         exit_price, exit_date, ex_div_date, dividend, underlying_at_expiry):
                         fills against the spread, as-of volatility, tail stress, assignment,
                         margin, dividends
+  --fills FILE          Audit the fill prices a backtest reports (timestamp, price, quantity,
+                        optional side and fee) against the bars in --ohlcv: impossible prices,
+                        the bar's low and high, the signal bar's close, no costs, no volume
+  --fill-at {auto,open,close}
+                        For --fills: when the order was decided, before the bar it fills on
+                        (open) or from that bar's close (close); default auto
+  --demo-fills          Try the fill audit with no files: one rule on pure noise, booked at
+                        the signal bar's close and at the next open
   --equity USD          For --options: account equity, to size the stress loss and the margin
   --rate RATE           For --options: risk-free rate of the stress model (default 0)
   --dividend-yield DIVIDEND_YIELD

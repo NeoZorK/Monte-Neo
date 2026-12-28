@@ -15,8 +15,8 @@ New in this release (library functions; pass their rows to `verify_strategy(extr
   consistency (nothing used before it was published, nothing traded outside membership), not that a vendor's timestamps
   or index histories are honest or complete. Restated and revised values are invisible.
 * **No order book.** Execution uses bar volume and a square-root impact law with a coefficient you supply (default 1.0);
-  queue position, hidden liquidity, spread dynamics inside a bar and latency are not modeled. Real quotes enter only as
-  a median half-spread (`quotes_half_spread_bps`).
+  queue position, hidden liquidity and spread dynamics inside a bar are not modeled. In bar runs real quotes enter only as
+  a median half-spread (`quotes_half_spread_bps`); `verify --quotes --fill-price touch` fills at the recorded best bid or ask.
 * **Funding and borrow** are applied to the weight held; liquidations, margin calls and borrow availability are not modeled.
 * **Regimes** are labeled from trailing return and volatility of the data given, not from macro states.
 * **Fee tiers** are orientation values; check the exchange's current schedule.
@@ -39,6 +39,8 @@ New in this release (library functions; pass their rows to `verify_strategy(extr
 ## High-frequency strategies (holding under one minute)
 
 Partly covered. `monte-neo verify --quotes` checks whether a profit survives the time each bid/ask quote really
-arrived (stamp plus latency). Queue position, partial fills and the order book are not modelled, on purpose: a rough
+arrived (stamp plus latency), and with `--fill-price touch` whether it survives the best bid or ask of the traded venue a chosen
+(or logged) order delay later, also when the signal comes from another venue. Queue position, partial fills and the order book are not modelled, on purpose: a rough
 formula would give false precision. A high-frequency strategy can therefore be rejected by the latency check, but it
 cannot be passed on the evidence Monte-Neo has. Catalog entries of this kind carry the tag "verifiable: partly".
+

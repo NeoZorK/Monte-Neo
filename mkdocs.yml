@@ -96,6 +96,7 @@ nav:
       - Strategy types:
           - Strategy-type profiles: guides/profiles.md
           - Options verification: guides/options.md
+          - "Execution price: audit the fills": guides/execution-price.md
           - Phantom profit in pairs strategies: guides/phantom-profit.md
           - Econometric checks for pairs: guides/pairs-econometrics.md
           - Delta-neutral carry: guides/carry.md

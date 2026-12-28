@@ -22,7 +22,7 @@ def run_quotes(args: argparse.Namespace, console: Console) -> int:
         from monte_neo.verify.quotes_verdict import recheck_quotes
 
         try:
-            result = recheck_quotes(args.recheck, args.quotes, strategy=args.strategy)
+            result = recheck_quotes(args.recheck, args.quotes, strategy=args.strategy, order_latency_log=args.order_latency_log)
         except Exception as exc:
             console.print(f"[red]recheck failed: {exc}[/]")
             return 3
@@ -35,6 +35,7 @@ def run_quotes(args: argparse.Namespace, console: Console) -> int:
             positions=args.positions, symbol=args.symbol, order_latency_ms=args.order_latency_ms,
             feeds=[f.strip() for f in args.feeds.split(",") if f.strip()] if args.feeds else None,
             latency_model=args.latency_model, probes=not args.no_probes,
+            fill_price=args.fill_price, order_latency_log=args.order_latency_log,
         )
     except Exception as exc:  # input errors must not look like a verdict
         console.print(f"[red]verify failed: {exc}[/]")

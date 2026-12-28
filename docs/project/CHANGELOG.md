@@ -5,6 +5,41 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+## [v0.61.0] — 2026-12-28
+
+Feature release about the execution price. Three readers asked in public: can a signal on one venue fill at the best bid or ask of
+another, does Monte-Neo catch fill-price optimism as well as look-ahead, and which share of shifted copies had a shallower drawdown.
+Two of the answers were "not yet". Verdicts and ARL of bar strategies do not change.
+
+### Added
+
+- `verify --quotes --fill-price touch`: buys fill at the best ask and sells at the best bid of the traded symbol at decision time
+  plus the order delay. With `--feeds` the trigger can be a move on another venue. The default stays the mid of the next bar.
+- `verify --quotes --order-latency-log FILE`: replays measured order delays (`timestamp` and `latency_ms`, or `sent` and `filled`)
+  instead of one constant; the latency Monte Carlo redraws them, the certificate stores the hash of the log.
+- `order_latency_tolerance`: every quote run now also moves its orders 10 to 250 ms later and names the delay where the profit is
+  gone. It warns when a slow day of order delay is enough. The HTML report draws the curve.
+- `verify --ohlcv BARS --fills FILE`, `monte_neo.verify.audit_fills` and the MCP tool `audit_fills` (28 tools now): the fills of any
+  backtest engine against the bars. Prices outside the bar, buys at the low and sells at the high, fills at the close that gave the
+  signal, no costs, more than the bar's volume; the same trades re-priced at the next open. `verify --demo-fills` needs no files.
+- Trap Suite: seven execution-price cases with honest controls (`tests/traps/test_fill_traps.py`). The guide now says what the
+  88 strategy traps are: 83 look-ahead or data leaks, 4 damaged data, 1 costs, and until now none on the fill price.
+- Guide [Execution price](../guides/execution-price.md).
+
+### Changed
+
+- `timing_significance`: the summary says in words what the drawdown number is, "share of copies that were at least as shallow".
+
+### Fixed
+
+- `verify --quotes --feeds` stopped with an error such as `verify failed: 'LEAD_SIM_close'` when a symbol had upper-case letters,
+  which is nearly always, unless `--no-probes` was given. The example in the guide failed too. The feed columns now keep their
+  names in the look-ahead probes.
+- A strategy that reads only another feed was warned that it "ignores its input": the probe replaced the prices of the traded
+  symbol only. It now replaces and mirrors the prices of every instrument in the table (`<name>_open` ... `<name>_close`).
+- With `--feeds` a high next-bar hit rate is a warning, not a failure: a venue that moves first can predict the one that follows.
+- API reference: it still said that `--recheck` does not take quotes. It does.
+
 ## [v0.60.1] — 2026-12-23
 
 Patch release: two rounding errors in the checks. A strategy that is an exact copy of your book can now get a

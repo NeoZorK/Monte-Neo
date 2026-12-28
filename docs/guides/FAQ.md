@@ -44,12 +44,19 @@ Override budgets / auto policy with:
 
 Signal grids default to Numba for exact parity; MLX signal remains opt-in. OMS `resolve_device("auto")` is separate and still prefers Metal when available.
 
+## Can it check the prices my own backtest engine traded at?
+
+Yes, since v0.61: `monte-neo verify --ohlcv bars.csv --fills fills.csv` finds fills outside their bar, at its best price, at the close
+that gave the signal, without costs or larger than the volume, and re-prices the trades at the next open. See
+[Execution price](execution-price.md).
+
 ## Does Monte-Neo model latency?
 
 It audits it. `monte-neo verify --quotes` takes a finished strategy and a table of bid/ask quotes, runs the strategy on the time
 the quotes arrived, names the delay in ms where its profit vanishes and redraws the observed latency in a Monte Carlo. The
 latency comes from the quotes, or you state it with `--latency-model` when there is no server near the exchange. It needs
-quotes, not OHLC bars. Queue position and partial fills are out of scope, by design. See the
+quotes, not OHLC bars. Orders can fill at the best bid or ask of the traded venue after a constant or logged order delay, also when
+the signal comes from another venue (`--fill-price touch`). Queue position and partial fills are out of scope, by design. See the
 [latency audit guide](arrival-time.md).
 
 ## Is this a live trading bot?

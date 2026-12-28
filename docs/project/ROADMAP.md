@@ -14,21 +14,19 @@ strategy submissions and feedback are welcome. Unchecked items under "Frozen ide
 - [ ] One-command auto deployment of selected strategies to your own server, with a live dashboard (`monte-neo deploy`
   already records a forward track on the Binance spot demo testnet)
 - [ ] A wider strategy catalog
-- [ ] **Next version, must ship:** book-level cross-venue fills in `verify`. Today `--feeds` reads only bar prices of another
-  symbol (each feed with its own latency); it does not fill at another venue's best bid or ask after a trigger on a different
-  venue. The L2 matcher (`oms/l2_match.py`) exists but is not wired into `verify`. Until then, docs must not say otherwise.
-  Found 2026-12-28 by a HFT Architecture question on the Monte-Neo LinkedIn post.
-- [ ] **Next version:** add execution-price traps to the Trap Suite. Today 130 planted cases exist: 127 are caught by look-ahead
-  or data-leak checks, 2 by the cost and turnover checks, and none plants fill-price optimism (fill at the signal bar's close,
-  fill at mid instead of bid/ask, no spread, fills beyond traded volume).
-- [ ] **Next version:** `verify --quotes` replays `--order-latency-ms` as one constant; replaying order delay from a log is open.
-  Partial fills and queue position are also out of scope; document them as limits until implemented.
-- [ ] **Next version:** catalog records carry the drawdown timing test (share of shifted copies at least as shallow as the real
-  rule), so strategies can be compared on it. Lives in the registry repository; Monte-Neo only prints it today.
-- [ ] **Next version:** effective number of independent strategies (N_eff) from a published, re-runnable method: correlation of
-  monthly validation returns, with the limits stated (short overlap, correlations rise in crises).
-- [ ] **Next version:** check whether a family of strategies shares one signal before counting passes separately.
+- [ ] Order book depth: check the size shown at the touch and walk the levels (`oms/l2_match.py` exists, `verify` does not use it)
+- [ ] One leg on each venue in a single run (today entry and exit are on the traded instrument)
+- [ ] Queue position and partial fills: only with order book and trade data, not with a rough formula
+- [ ] Execution-price thresholds checked on real fill logs, not only on synthetic ones ([send yours](https://github.com/NeoZorK/Monte-Neo/discussions/categories/q-a))
+- [ ] Strategy registry: every record carries the drawdown timing test, so strategies can be compared on one number
 - [ ] Your ideas: tell us in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions/categories/ideas)
+
+## v0.61.0 — execution price (2026-12-28)
+- [x] Fills at the best bid or ask of the traded venue after a trigger on another one (`--fill-price touch`)
+- [x] Order delays replayed from a log (`--order-latency-log`) and a scan of the order delay (`order_latency_tolerance`)
+- [x] Audit of the fills of any backtest engine (`verify --fills`, MCP `audit_fills`), seven execution-price traps
+- [x] The drawdown number of the timing test is labelled
+- [x] `--feeds` with upper-case symbols no longer fails in the look-ahead probes
 
 ## v0.60.1 — patch (2026-12-23)
 - [x] `residual_vs_book` and factor attribution: an exact copy of the book never shows residual alpha
