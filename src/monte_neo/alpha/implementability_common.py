@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from monte_neo.verify.stats import infer_periods_per_year
+from monte_neo.alpha.panel import alpha_periods_per_year
 
 WINDOW = 20
 
@@ -70,7 +70,7 @@ def ann_sharpe(r: np.ndarray, ppy: float) -> float:
 
 def periods_per_year(timestamps: Any) -> float:
     """Bars per year inferred from timestamps."""
-    return infer_periods_per_year(timestamps)
+    return alpha_periods_per_year(timestamps)
 
 
 def has_volume(volume: Any) -> bool:

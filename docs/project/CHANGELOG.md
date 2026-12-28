@@ -5,6 +5,16 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Alpha validator: bars per year are measured from the panel dates through one rule for every check. Until now the deflated Sharpe,
+  the minimum backtest length, the Sharpe haircut and the attribution and risk rows counted 252 for every bar of a day or shorter,
+  while the implementability rows measured the dates. Annualised Sharpe ratios of daily panels that trade every day (crypto) were
+  understated by a factor of 1.20, those of intraday panels by much more. The robustness rows of intraday stock panels counted
+  nights and weekends and were overstated. Daily stock panels keep 252.
+- The minimum backtest length of a daily crypto panel is now 1.45 times shorter, so a borderline row can move from fail to warn or
+  from warn to pass. Reports of crypto and intraday alpha panels made with earlier versions are worth a second run.
+
 ## [v0.61.0] — 2026-12-28
 
 Feature release about the execution price. Three readers asked in public: can a signal on one venue fill at the best bid or ask of
