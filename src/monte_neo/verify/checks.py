@@ -299,7 +299,8 @@ def timing_row(timing: dict[str, Any] | None) -> dict[str, Any]:
     if "drawdown_p_value" in timing:
         summary += (
             f"; max drawdown {timing['actual_max_drawdown']:.0%} against a median of {timing['shifted_median_max_drawdown']:.0%}"
-            f" for the copies (p {timing['drawdown_p_value']:.3f})"
+            f" for the copies; drawdown test p {timing['drawdown_p_value']:.3f}"
+            " (share of copies that were at least as shallow, +1 corrected)"
         )
     details = {k: v for k, v in timing.items() if k != "shifted_returns"}  # the report keeps the distribution
     return check("timing_significance", "statistics", timing["status"], summary, details)
