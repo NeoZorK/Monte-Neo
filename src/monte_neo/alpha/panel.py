@@ -16,9 +16,28 @@ import pandas as pd
 
 from monte_neo.verify.ingest import _read_table
 from monte_neo.verify.market import SYMBOL_ALIASES
+from monte_neo.verify.stats import infer_periods_per_year
 
 TIME_ALIASES = ("timestamp", "date", "time", "datetime")
 MIN_SYMBOLS = 3
+_DAY_NS = 86_400 * 1e9
+
+
+def alpha_periods_per_year(timestamps: Any) -> float:
+    """Bars per year measured from timestamps: the one rule for every annualised alpha figure.
+
+    Daily bars on at most five distinct weekdays (stocks) count 252 at any sample length, and
+    daily bars on every calendar day (crypto) count 365. Other spacings, such as intraday or
+    weekly bars, keep the measured value. Fewer than three dates fall back to 252.
+    """
+    dates = pd.DatetimeIndex(pd.to_datetime(timestamps))
+    if len(dates) < 3:
+        return 252.0
+    step_days = float(np.median(np.diff(dates.to_numpy().astype("datetime64[ns]").astype(np.int64)))) / _DAY_NS
+    if 0.9 <= step_days <= 1.5 and dates.dayofweek.nunique() <= 5:
+        return 252.0
+    ppy = infer_periods_per_year(dates)
+    return 365.0 if abs(ppy - 365.0) <= 0.10 * 365.0 else ppy
 
 
 @dataclass
@@ -34,13 +53,8 @@ class Panel:
 
     @property
     def periods_per_year(self) -> float:
-        """Observations per year inferred from the median date spacing (daily bars count 252)."""
-        if len(self.dates) < 2:
-            return 252.0
-        step = float(np.median(np.diff(self.dates.to_numpy().astype("datetime64[ns]").astype(np.int64)))) / 1e9  # unit-safe
-        if step <= 0:
-            return 252.0
-        return 252.0 if step <= 1.5 * 86400 else 365.25 * 86400 / step
+        """Observations per year measured from the dates, see :func:`alpha_periods_per_year`."""
+        return alpha_periods_per_year(self.dates)
 
     def forward_returns(self, horizon: int = 1) -> np.ndarray:
         """``close[t+h] / close[t] - 1``; the last ``h`` rows are NaN. For evaluation only."""

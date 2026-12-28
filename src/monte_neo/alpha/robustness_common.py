@@ -58,11 +58,8 @@ def step_seconds(panel: Panel) -> float:
 
 
 def periods_per_year(panel: Panel) -> float:
-    """Bars per year from the date spacing (daily or slower-than-1.5-day bars: 252 for daily)."""
-    step = step_seconds(panel)
-    if step <= 0:
-        return 252.0
-    return 252.0 if step <= 1.5 * 86400 and step >= 0.9 * 86400 else 365.25 * 86400 / step
+    """Bars per year measured from the panel dates (same value as ``Panel.periods_per_year``)."""
+    return panel.periods_per_year
 
 
 def rnd(x: float, digits: int = 4) -> float | None:
