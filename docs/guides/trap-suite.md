@@ -11,6 +11,9 @@ statuses that must appear.
 
 ## Catalogue
 
+Of the 88 strategy traps 83 are look-ahead or data leaks, 4 are damaged data and 1 is about costs. Seven more cases cheat on the
+[execution price](#execution-price-traps).
+
 88 traps, 42 honest controls, 2 parameterized strategies for `verify_grid` and a data-snooping test.
 "Caught by" lists the checks that flag each trap on the random-walk dataset. "lint (warn)" is a
 warning only; the dynamic probes produce the `REJECT`.
@@ -246,6 +249,26 @@ leaks.
 | `xs_expanding_by_symbol` | Universe: `groupby("symbol").expanding().mean()` |
 
 Grid strategies: `sma_params`, `momentum_params`.
+
+## Execution-price traps
+
+The strategies above cheat on *when* they knew something. The cases in
+[`tests/traps/test_fill_traps.py`](https://github.com/NeoZorK/Monte-Neo/blob/main/tests/traps/test_fill_traps.py) cheat on the *price*.
+The rule and the bars stay the same, only the booking of the fills changes. Guide: [Execution price](execution-price.md).
+
+| Case | How it lies | Caught by |
+|------|-------------|-----------|
+| `signal_close` | Fills at the close of the bar that gave the signal | `fill_repricing`, `fill_signal_close` |
+| `best_price` | Buys the low and sells the high of the bar | `fill_best_price`, `fill_repricing` |
+| `gap_stop` | A stop filled at its level although the market jumped over it | `fill_in_bar_range` |
+| `oversize` | Orders larger than the volume of their bar | `fill_volume` |
+| `free_fills` | Fills at the exact open with no spread, slippage or fee | `fill_costs` (warn) |
+| Mid price on quotes | A fast rule that earns only when both sides trade at the mid | `--fill-price touch`: `net_profitability` |
+| Cross-venue delay | A two-venue edge that earns with orders 50 ms late and loses at 80 ms | `order_latency_tolerance` (warn), then `net_profitability` |
+
+Honest controls: fills at the next open with costs, at the average price of the bar, and through a limit the market traded past
+all pass; a slow real edge booked at the close keeps its profit when re-priced, so it is warned and not rejected; a slow
+strategy at the bid and ask with 50 ms of order delay passes.
 
 ### Known limits
 

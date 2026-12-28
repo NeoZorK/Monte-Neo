@@ -14,7 +14,19 @@ strategy submissions and feedback are welcome. Unchecked items under "Frozen ide
 - [ ] One-command auto deployment of selected strategies to your own server, with a live dashboard (`monte-neo deploy`
   already records a forward track on the Binance spot demo testnet)
 - [ ] A wider strategy catalog
+- [ ] Order book depth: check the size shown at the touch and walk the levels (`oms/l2_match.py` exists, `verify` does not use it)
+- [ ] One leg on each venue in a single run (today entry and exit are on the traded instrument)
+- [ ] Queue position and partial fills: only with order book and trade data, not with a rough formula
+- [ ] Execution-price thresholds checked on real fill logs, not only on synthetic ones ([send yours](https://github.com/NeoZorK/Monte-Neo/discussions/categories/q-a))
+- [ ] Strategy registry: every record carries the drawdown timing test, so strategies can be compared on one number
 - [ ] Your ideas: tell us in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions/categories/ideas)
+
+## v0.61.0 — execution price (2026-12-28)
+- [x] Fills at the best bid or ask of the traded venue after a trigger on another one (`--fill-price touch`)
+- [x] Order delays replayed from a log (`--order-latency-log`) and a scan of the order delay (`order_latency_tolerance`)
+- [x] Audit of the fills of any backtest engine (`verify --fills`, MCP `audit_fills`), seven execution-price traps
+- [x] The drawdown number of the timing test is labelled
+- [x] `--feeds` with upper-case symbols no longer fails in the look-ahead probes
 
 ## v0.60.1 — patch (2026-12-23)
 - [x] `residual_vs_book` and factor attribution: an exact copy of the book never shows residual alpha

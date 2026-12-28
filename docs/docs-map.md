@@ -1,4 +1,4 @@
-# Monte-Neo v0.60.1
+# Monte-Neo v0.61.0
 
 A simplified guide to the Monte-Neo file structure.
 
@@ -94,6 +94,7 @@ A simplified guide to the Monte-Neo file structure.
 - docs/guides/alpha.md - monte-neo alpha: signal power (IC, decay, quantiles, placebos) and implementability (impact, capacity, shorts, rebalance day)
 - docs/guides/policy-trials-cutoff.md - verify --policy (TOML thresholds), --trials-from (MLflow, Optuna, W&B), team ledger, --model-cutoff
 - docs/guides/ml-and-events.md - fit/predict protocol (walk-forward run by the verifier, ml_refit_gap, ml_cv_overlap) and --events joined by publication time
+- docs/guides/execution-price.md - verify --fills, --demo-fills, --fill-price touch: could the backtest have traded at those prices
 - docs/guides/phantom-profit.md - verify --legs, --null-test, --demo-phantom: phantom mean reversion in pairs and spread strategies
 - examples/phantom_pairs/ - pairs_buggy.py, pairs_fixed.py, make_legs.py: the wrong and the right booking of a rolling hedge
 - src/monte_neo/verify/legs.py, nulltest.py, phantom.py - legs accounting check, random-walk null test, reference pairs model
@@ -489,6 +490,12 @@ A simplified guide to the Monte-Neo file structure.
 - tests/unit/test_alpha_beta.py, tests/unit/test_cost_regime_gates.py - tests of those gates
 - src/monte_neo/verify/quotes.py - Top-of-book quotes with arrival time: loading, quote quality, bars on the exchange and arrival clocks
 - src/monte_neo/verify/arrival.py - Arrival look-ahead, latency scan and latency Monte Carlo on quotes
+- src/monte_neo/verify/touch.py - Fills at the best bid or ask of the traded venue after a constant or logged order delay
+- src/monte_neo/verify/fill_audit.py - audit_fills: reported fill prices against the bars, the trades re-priced at the next open
+- src/monte_neo/verify/fill_demo.py - Synthetic bars and fill logs: one rule, honest and cheating bookings
+- src/monte_neo/cli/fills_cmd.py - monte-neo verify --fills and --demo-fills
+- tests/traps/test_fill_traps.py - Execution-price traps and honest controls
+- tests/unit/test_verify_touch.py, tests/unit/test_fill_audit.py - Tests of the two modules above
 - src/monte_neo/verify/quotes_probes.py - The look-ahead probes of verify_strategy, run on the arrival bars of a quote run
 - src/monte_neo/verify/quotes_verdict.py - verify_quotes: one certificate for a strategy run on quotes with arrival time
 - src/monte_neo/verify/report_latency.py - "Time and latency" section and chart of the HTML report

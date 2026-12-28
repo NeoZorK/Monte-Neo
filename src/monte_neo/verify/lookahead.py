@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -111,8 +112,27 @@ def probe_truncation(
     }
 
 
+def feed_groups(df: pd.DataFrame) -> list[list[str]]:
+    """Column names of every other instrument in the table: ``<name>_open, <name>_high, <name>_low, <name>_close``."""
+    names = [str(c)[: -len("_close")] for c in df.columns if str(c).endswith("_close")]
+    groups = [[f"{n}_{k}" for k in OHLC_COLS] for n in names]
+    return [g for g in groups if all(c in df.columns and pd.api.types.is_numeric_dtype(df[c]) for c in g)]
+
+
+def _with_feeds(out: pd.DataFrame, df: pd.DataFrame, change: Callable[[pd.DataFrame], pd.DataFrame]) -> pd.DataFrame:
+    """Apply ``change`` to the prices of every other instrument too, so a rule that reads only a leader is tested on it."""
+    for group in feed_groups(df):
+        table = df[group].set_axis(list(OHLC_COLS), axis=1)
+        out[group] = change(table)[list(OHLC_COLS)].to_numpy()
+    return out
+
+
 def mirror_future(df: pd.DataFrame, t: int) -> pd.DataFrame:
-    """Copy of ``df`` whose bars after ``t`` follow mirrored log returns."""
+    """Copy of ``df`` whose bars after ``t`` follow mirrored log returns (every instrument in the table)."""
+    return _with_feeds(_mirrored(df, t), df, lambda table: _mirrored(table, t))
+
+
+def _mirrored(df: pd.DataFrame, t: int) -> pd.DataFrame:
     out = df.copy()
     close = out["close"].to_numpy(dtype=np.float64)
     if t + 1 >= close.size:
@@ -161,9 +181,18 @@ DATE_SHIFT = pd.Timedelta(days=37, hours=7, minutes=13)  # moves weekday, hour a
 def foreign_table(df: pd.DataFrame, *, shift_dates: bool = False) -> pd.DataFrame:
     """Same rows and columns as ``df`` with prices from an independent random walk of the same volatility.
 
-    Non-price columns are kept. With ``shift_dates`` every timestamp moves by a fixed span that changes
+    Prices of other instruments in the table (``<name>_open`` ... ``<name>_close``) are replaced as well; other columns are
+    kept. With ``shift_dates`` every timestamp moves by a fixed span that changes
     its weekday, hour and month, so a rule tied to the calendar also sees a different input.
     """
+    out = _with_feeds(_foreign(df), df, _foreign)
+    if shift_dates and "timestamp" in out.columns:
+        stamps = pd.to_datetime(out["timestamp"], utc=True, errors="coerce")
+        out["timestamp"] = stamps + DATE_SHIFT
+    return out
+
+
+def _foreign(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     close = df["close"].to_numpy(dtype=np.float64)
     rets = np.diff(np.log(np.where(close > 0, close, np.nan)))
@@ -177,9 +206,6 @@ def foreign_table(df: pd.DataFrame, *, shift_dates: bool = False) -> pd.DataFram
     out["open"] = prev
     out["high"] = np.maximum(prev, path) * (1.0 + spread)
     out["low"] = np.minimum(prev, path) * (1.0 - spread)
-    if shift_dates and "timestamp" in out.columns:
-        stamps = pd.to_datetime(out["timestamp"], utc=True, errors="coerce")
-        out["timestamp"] = stamps + DATE_SHIFT
     return out
 
 

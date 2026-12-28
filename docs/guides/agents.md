@@ -34,7 +34,8 @@ Each report with the agent's version gets a row here with a link.
 | `repair_strategy` | Repairs defects without overfitting (choice by defects on 70 % of the history, lockbox opened once): REPAIRED, REPAIRED_NO_EDGE, NOT_REPAIRABLE or NOTHING_TO_REPAIR |
 | `build_dossier` | A certificate as a validation dossier folder for a committee: framework map (SR 11-7, SS1/23, RTS 6), limitations, reproduction, sign-off |
 | `monitor_live` | After launch: live against backtest, realised slippage, alpha-death alarms |
-| `verify_quotes` | Intraday strategies on bid/ask quotes: does the profit survive the time the quotes arrived (stamp + latency)? Arrival look-ahead, latency scan and latency Monte Carlo |
+| `verify_quotes` | Intraday strategies on bid/ask quotes: does the profit survive the time the quotes arrived (stamp + latency)? Arrival look-ahead, latency scan, order-delay scan and latency Monte Carlo; `fill_price="touch"` fills at the best bid or ask, also across venues |
+| `audit_fills` | The fills another engine reports (time, price, quantity) against the bars: impossible prices, the bar's low and high, the signal bar's close, no costs, no volume; what profit stays at the next open |
 | `probe_lookahead` | Look-ahead probes only (lint, outside data, truncation, perturbation, determinism); works on universes too |
 | `cost_stress` | Break-even cost and returns under 0, 1 and 2 bars of execution delay |
 | `recheck_certificate` | Reproduces a certificate from its original data and strategy or signals |
@@ -147,7 +148,7 @@ a verdict comment on pull requests, the certificate uploaded as an artifact). Op
 verdict is still in the job summary. By hand:
 
 ```yaml
-- uses: NeoZorK/Monte-Neo@v0.60.1
+- uses: NeoZorK/Monte-Neo@v0.61.0
   with:
     ohlcv: data/btc_1h.csv
     strategy: strategies/momentum.py

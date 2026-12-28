@@ -90,6 +90,12 @@ Every command and option is in [All commands](guides/cli.md).
 A pairs rule booked on spread changes earns on two unrelated random walks. `verify --legs` re-derives the profit from the
 legs you could trade and `verify --null-test` runs your rule unchanged on random walks. [Read the guide](guides/phantom-profit.md).
 
+## Profit that exists only in the fill price
+
+A rule with no edge can earn when every order is booked at the close that triggered it, or at the low of the bar.
+`verify --fills` audits the fills of any backtest engine against the bars and re-prices the trades at the next open.
+`verify --demo-fills` shows it with no files. [Read the guide](guides/execution-price.md).
+
 ## Catch look-ahead that hides in milliseconds
 
 ![monte-neo verify --quotes](assets/demo-arrival.gif){ width="820" }

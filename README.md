@@ -11,7 +11,7 @@
   Catch look-ahead bias, hidden trading costs and overfitting before a backtest reaches your money.
 </p>
 
-> **Status: stable and maintained (v0.60.1).** Monte-Neo is the open reference implementation of the Alpha Readiness
+> **Status: stable and maintained (v0.61.0).** Monte-Neo is the open reference implementation of the Alpha Readiness
 > Level (ARL) standard. Re-run any strategy of the open catalog with `monte-neo registry try`,
 > [submit your own](https://github.com/Protocolith/trading-strategy-registry/issues/new?template=submit-strategy.yml),
 > or tell us what you found in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions).
@@ -196,6 +196,14 @@ profit from the legs you could trade, `verify --null-test` runs your rule unchan
 `verify --demo-phantom` shows both in one command. [Guide](https://neozork.github.io/Monte-Neo/guides/phantom-profit/) ·
 preprint: [Phantom Mean Reversion](https://doi.org/10.5281/zenodo.24561375) · [SSRN](https://ssrn.com/abstract=7757379) · [SSRN DOI](https://doi.org/10.2139/ssrn.7757379) (Zenodo DOI: 10.5281/zenodo.24561375)
 
+## Profit that exists only in the fill price
+
+A rule with no edge can earn when every order is booked at the close that triggered it, at the low of the bar or at the mid price.
+`verify --ohlcv bars.csv --fills fills.csv` audits the fills of **any** backtest engine: prices the bar never traded, buys at the low
+and sells at the high, fills at the signal bar's close, no costs, orders larger than the volume. It then re-prices the same trades at
+the next open and says how much profit is left. `verify --demo-fills` shows it with no files.
+[Guide](https://neozork.github.io/Monte-Neo/guides/execution-price/)
+
 ## Since v0.53: from a rejected backtest to a committee
 
 ### Repair the strategy, without overfitting it
@@ -314,7 +322,10 @@ this: the leak is in the clock, not in the code.
 - **The delay where the profit vanishes.** One number you can act on: "the profit disappears at 38 ms of extra delay".
 - **Latency Monte Carlo.** Each quote's latency is redrawn from the latency you actually observed (inside its venue),
   200 seeded draws: the distribution of the return and the probability of a loss. It shows when a profit was lucky latency.
-- **Order delay.** `--order-latency-ms` delays every fill, so an edge that lives in instant execution is rejected.
+- **Order delay.** `--order-latency-ms` delays every fill (or `--order-latency-log` replays your measured delays), and a scan names
+  the order delay where the profit is gone.
+- **Signal on one venue, fill on another.** `--fill-price touch` fills buys at the best ask and sells at the best bid of the traded
+  venue after the order delay, also when the trigger is a move on another venue.
 - **No server near the exchange?** `--latency-model lognormal:8,25` assumes the latency (median and p95 in ms) instead of
   reading it, and the certificate says plainly that it is assumed, not measured.
 - **Several feeds in one strategy.** `--symbol` and `--feeds` let a strategy trade one instrument on the prices of another
@@ -372,12 +383,13 @@ See [the guide](docs/guides/discover.md).
 | **Economics** | Net return after commission and slippage (with optional funding, short-borrow fees, stops inside the bar and per-symbol costs for universes), break-even cost in bps, one- and two-bar execution delay, a spread estimate from high and low next to the modeled cost, capacity from volume (for universes with the tightest symbols named) |
 | **Statistics** | Probabilistic and Deflated Sharpe priced by `n_trials`, Monte Carlo timing test (does the signal beat shifted copies of itself, or just ride the market?), sample size, holdout consistency, bootstrap confidence intervals, the minimum track record length and the result of each of six equal windows; for grid searches, walk-forward out-of-sample, parameter-plateau, probability-of-backtest-overfitting (PBO) and Reality Check / SPA checks |
 | **Integrity** | Broken OHLCV (NaN, bad prices, bars out of time order), bad data that makes fake profit (one-bar spikes, frozen prices, unadjusted splits, gaps in time), non-deterministic signals, survivorship bias in a universe |
-| **Latency** (quotes) | Arrival look-ahead (profit on exchange time against arrival time), the delay in ms where the profit vanishes, a Monte Carlo over the observed latency distribution, order delay, quote quality including bursty latency. [Guide](https://neozork.github.io/Monte-Neo/guides/arrival-time/) |
+| **Latency** (quotes) | Arrival look-ahead (profit on exchange time against arrival time), the delay in ms where the profit vanishes, a Monte Carlo over the observed latency distribution, a scan of the order delay, fills at the best bid or ask, quote quality including bursty latency. [Guide](https://neozork.github.io/Monte-Neo/guides/arrival-time/) |
+| **Execution price** (fills) | Fills outside their bar, at its low or high, at the signal bar's close, without costs or above its volume; the profit re-priced at the next open. [Guide](https://neozork.github.io/Monte-Neo/guides/execution-price/) |
 | **Claims** | `--claim`: the Sharpe, return, drawdown and trade count that were reported, checked against the verified ones (an overclaim fails) |
 | **Context** | Buy-and-hold on the same data and costs, results by year / quarter / month and by market regime, a warning when one period makes all the profit |
 
 Every rule is backed by the [Trap Suite](https://neozork.github.io/Monte-Neo/guides/trap-suite/):
-80 strategies that are known to lie and 35 honest controls. It runs on every build, so the
+88 strategies that are known to lie, 42 honest controls and 7 execution-price cases. It runs on every build, so the
 verifier cannot silently stop catching a leak or start accusing honest code.
 
 ## How it differs from other tools
@@ -405,9 +417,9 @@ verifier cannot silently stop catching a leak or start accusing honest code.
 ## Why Monte-Neo
 
 - **Independent.** It checks code it did not write, with probes that do not trust the strategy's own numbers.
-- **Careful with accusations.** 35 honest strategies (loops, windows, resampling, fits inside rolling windows, a real edge with a high hit rate) must never be flagged for look-ahead, on every build.
+- **Careful with accusations.** 42 honest strategies (loops, windows, resampling, fits inside rolling windows, a real edge with a high hit rate) must never be flagged for look-ahead, on every build.
 - **Repairs without overfitting.** `repair` fixes defects chosen by the number of defects, counts every attempt and lets a lockbox decide, and says so when the profit was the defect.
-- **Built for agents.** An MCP server with 27 tools, a Claude Code plugin with a skill, a slash command, a reminder hook and a commit gate, plus rules for Codex, Gemini CLI, Cursor and Qwen Code. Every failed check returns a `next_action` the agent can act on.
+- **Built for agents.** An MCP server with 28 tools, a Claude Code plugin with a skill, a slash command, a reminder hook and a commit gate, plus rules for Codex, Gemini CLI, Cursor and Qwen Code. Every failed check returns a `next_action` the agent can act on.
 - **Institutional evidence.** Alpha reports with a readiness level, validation dossiers mapped to model-risk frameworks, live monitoring, your own policy recorded in every certificate.
 - **Time-aware.** It checks whether the profit survives the time the quotes really arrived, not only the time the exchange stamped them.
 - **Reproducible.** The same data, code and `n_trials` always give the same `certificate_id`. Anyone can reproduce a certificate with `--recheck`.
@@ -522,14 +534,14 @@ qwen mcp add monte-neo uvx --from "monte-neo[mcp]>=0.53.0" monte-neo-mcp
 A small model often fails the bench tasks; that is a result of the model, not of the verifier.
 Setup, `--base-url` and troubleshooting: [Local agents](https://neozork.github.io/Monte-Neo/guides/local-agents/).
 
-MCP tools (27): `verify_strategy`, `verify_grid`, `verify_quotes`, `verify_portfolio`, `verify_returns`, `verify_legs`, `verify_pairs`, `verify_carry`, `validate_alpha`, `readiness_level`, `research_search`, `repair_strategy`, `build_dossier`, `monitor_live`, `probe_lookahead`,
+MCP tools (28): `verify_strategy`, `verify_grid`, `verify_quotes`, `audit_fills`, `verify_portfolio`, `verify_returns`, `verify_legs`, `verify_pairs`, `verify_carry`, `validate_alpha`, `readiness_level`, `research_search`, `repair_strategy`, `build_dossier`, `monitor_live`, `probe_lookahead`,
 `cost_stress`, `recheck_certificate`, `check_signature`, `render_report`, `suggest_fix`, `discover_indicator`,
 `register_hypothesis`, `compare_certificates`, `holdout_query`, `diagnose_data`, `verdict_schema`, `verifier_manifest`.
 
 ## GitHub Action
 
 ```yaml
-- uses: NeoZorK/Monte-Neo@v0.60.1
+- uses: NeoZorK/Monte-Neo@v0.61.0
   with:
     ohlcv: data/btc_1h.csv
     strategy: strategies/momentum.py

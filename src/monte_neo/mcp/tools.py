@@ -24,6 +24,7 @@ SERVER_INSTRUCTIONS = (
     "n_trades): a claim better than the verified result fails the claim_consistency check. "
     "For intraday strategies on bid/ask quotes call verify_quotes: it checks whether the profit survives the "
     "time the quotes really arrived (stamp + latency). "
+    "If another engine produced the result and exported its fills, call audit_fills: it checks whether those prices could be had. "
     "Every answer has a disclaimer field: when you present a result, tell the user it is not investment advice."
 )
 
@@ -422,6 +423,8 @@ def verify_quotes(
     feeds: list[str] | None = None,
     latency_model: str | None = None,
     probes: bool = True,
+    fill_price: str = "mid",
+    order_latency_log_path: str | None = None,
 ) -> dict[str, Any]:
     """Verify a strategy against the time its quotes really arrived; returns a strategy-verdict/1 certificate.
 
@@ -445,14 +448,38 @@ def verify_quotes(
             non-word characters replaced by "_", e.g. ETH_USDT_X_close.
         latency_model: Assume the data latency instead of reading it: "constant:MS" or "lognormal:MEDIAN_MS,P95_MS".
         probes: Also run the look-ahead probes of verify_strategy on the arrival bars.
+        fill_price: "mid" (the mid of the next bar) or "touch": buys fill at the best ask and sells at the best bid of
+            the traded symbol at decision time + order delay, also when the decision comes from another venue in feeds.
+        order_latency_log_path: With fill_price="touch": a table of measured order delays (timestamp, latency_ms; or
+            sent, filled) replayed instead of one constant.
     """
     from monte_neo.verify.quotes_verdict import verify_quotes as _verify
 
     report = _verify(
         quotes_path, strategy=strategy_path, bar_ms=bar_ms, commission_bps=commission_bps, slippage_bps=slippage_bps,
         samples=latency_samples, positions=positions, symbol=symbol, order_latency_ms=order_latency_ms,
-        feeds=feeds, latency_model=latency_model, probes=probes,
+        feeds=feeds, latency_model=latency_model, probes=probes, fill_price=fill_price,
+        order_latency_log=order_latency_log_path,
     )
+    return _compact(report) if compact else report
+
+
+def audit_fills(fills_path: str, ohlcv_path: str, fill_at: str = "auto", compact: bool = True) -> dict[str, Any]:
+    """Audit the prices a backtest says it traded at: could they have happened, and what profit stays at a reachable price?
+
+    Use this when a backtest engine other than Monte-Neo produced the result and exported its fills. It finds fills outside
+    their bar, buys at the low and sells at the high, fills at the close that produced the signal, fills with no cost at all
+    and orders larger than the bar's volume, then re-prices the same trades at the next open. Returns a strategy-verdict/1 certificate.
+
+    Args:
+        fills_path: CSV/Parquet with timestamp, price, quantity (buys positive, sells negative; or a side column) and an optional fee.
+        ohlcv_path: The bars of the same instrument, stamped at their open (timestamp, open, high, low, close[, volume]).
+        fill_at: "open" (the order was decided before the bar it fills on), "close" (decided from that bar's close) or "auto".
+        compact: Drop details of passing checks to keep the response short.
+    """
+    from monte_neo.verify.fill_audit import audit_fills as _audit
+
+    report = _audit(ohlcv_path, fills_path, fill_at=fill_at)
     return _compact(report) if compact else report
 
 
@@ -892,6 +919,7 @@ def verdict_schema() -> dict[str, Any]:
 def verifier_manifest() -> dict[str, Any]:
     """Execution semantics and check catalogue — read before building a backtest."""
     from monte_neo.verify.checks import NEXT_ACTIONS
+    from monte_neo.verify.fill_audit import ACTIONS as FILL_ACTIONS
     from monte_neo.verify.pairs_verify import NEXT_ACTIONS as PAIRS_ACTIONS
 
     return {
@@ -912,7 +940,7 @@ def verifier_manifest() -> dict[str, Any]:
             "NEEDS_MORE_EVIDENCE": "statistics too weak (few trades, Sharpe does not survive n_trials)",
             "REJECT": "backtest is broken or unprofitable after costs (look-ahead, bad data, losses)",
         },
-        "checks": {**NEXT_ACTIONS, **PAIRS_ACTIONS},
+        "checks": {**NEXT_ACTIONS, **PAIRS_ACTIONS, **FILL_ACTIONS},
         "instructions": SERVER_INSTRUCTIONS,
     }
 
@@ -926,6 +954,7 @@ TOOLS: tuple[Callable[..., dict[str, Any]], ...] = (
     cost_stress,
     render_report,
     verify_quotes,
+    audit_fills,
     suggest_fix,
     discover_indicator,
     register_hypothesis,
@@ -951,6 +980,7 @@ __all__ = [
     "SERVER_INSTRUCTIONS",
     "recheck_certificate",
     "TOOLS",
+    "audit_fills",
     "build_dossier",
     "check_signature",
     "cost_stress",
