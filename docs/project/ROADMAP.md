@@ -21,6 +21,9 @@ strategy submissions and feedback are welcome. Unchecked items under "Frozen ide
 - [ ] Strategy registry: every record carries the drawdown timing test, so strategies can be compared on one number
 - [ ] Your ideas: tell us in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions/categories/ideas)
 
+## v0.61.1 — patch (2026-12-29)
+- [x] `alpha`: bars per year are measured from the dates by one rule for every check (365 for daily crypto, not 252)
+
 ## v0.61.0 — execution price (2026-12-28)
 - [x] Fills at the best bid or ask of the traded venue after a trigger on another one (`--fill-price touch`)
 - [x] Order delays replayed from a log (`--order-latency-log`) and a scan of the order delay (`order_latency_tolerance`)

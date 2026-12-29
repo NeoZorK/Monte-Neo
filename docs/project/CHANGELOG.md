@@ -5,6 +5,10 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+## [v0.61.1] — 2026-12-29
+
+Patch release. Only `monte-neo alpha` reports of crypto and intraday panels change; `verify` is not affected.
+
 ### Fixed
 
 - Alpha validator: bars per year are measured from the panel dates through one rule for every check. Until now the deflated Sharpe,
@@ -14,6 +18,7 @@ Version source of truth: `src/monte_neo/_version.py`.
   nights and weekends and were overstated. Daily stock panels keep 252.
 - The minimum backtest length of a daily crypto panel is now 1.45 times shorter, so a borderline row can move from fail to warn or
   from warn to pass. Reports of crypto and intraday alpha panels made with earlier versions are worth a second run.
+- `scripts/strategy_lab/lab.py`: a stop signal that arrives during startup ends the lab cleanly instead of killing it.
 
 ## [v0.61.0] — 2026-12-28
 

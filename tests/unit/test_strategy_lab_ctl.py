@@ -102,6 +102,22 @@ def test_single_instance_and_safe_stop(tmp_path: Path) -> None:
             os.kill(p1.pid, 9)
 
 
+def test_stop_during_startup_is_clean(tmp_path: Path) -> None:
+    """A stop that arrives as soon as the lock is taken, while the data is still being prepared, ends with rc 130 too."""
+    cmd = [sys.executable, str(SCRIPTS / "lab.py"), "--dry-run", "--plain", "--no-auto", "--home", str(tmp_path / "home")]
+    p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    try:
+        lock = tmp_path / "home" / "work" / "lab.lock"
+        end = time.time() + 120
+        while time.time() < end and not (lock.exists() and lock.read_text().strip()):
+            time.sleep(0.002)
+        p.terminate()
+        assert p.wait(timeout=60) == 130
+    finally:
+        if p.poll() is None:
+            os.kill(p.pid, 9)
+
+
 def test_dry_run_refuses_the_real_lab_folder() -> None:
     r = subprocess.run([sys.executable, str(SCRIPTS / "lab.py"), "--dry-run", "--home", str(SCRIPTS.parents[1] / "strategy_lab")], capture_output=True, text=True, timeout=120)
     assert r.returncode != 0
