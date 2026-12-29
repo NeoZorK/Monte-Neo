@@ -5,6 +5,20 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Rebalance day (`rebalance_timing_luck` in `verify`): a rule that looks at the market every `k` bars but often keeps its position
+  was skipped with "no regular rebalance cadence found". The cadence is now also found when nearly all gaps between trades are
+  multiples of `k`. A weekly Bitcoin rule whose result differs 4.5 times between weekdays now gets a warning instead of a skip.
+  The verdict does not change, but the row can move from skip to pass or warn, and ARL 7 reads this row.
+- Records written by several processes at once: the pre-registrations, the sealed hold-out, the hold-out oracle, the certificate
+  history and the research project logs share one hash-chained file format that was appended without a lock. Parallel writers could
+  fork the chain, and every later command then refused the file as changed. Writes are now locked and flushed to disk.
+- Hold-out oracle: two queries at the same moment could both spend the last unit of the budget. The budget is now read and spent
+  in one step.
+
+A record file that an earlier version already broke is still refused: start a new one and keep the old file as it is.
+
 ## [v0.61.1] — 2026-12-29
 
 Patch release. Only `monte-neo alpha` reports of crypto and intraday panels change; `verify` is not affected.

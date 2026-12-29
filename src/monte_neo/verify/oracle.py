@@ -37,13 +37,14 @@ class HoldoutOracle:
         self.log = ChainLog(path or DEFAULT_PATH)
 
     def init(self, df: pd.DataFrame, *, holdout: float = 0.2, budget: int = 10, threshold: float = 0.5, sigma: float = 0.2, seed: int = 1) -> dict[str, Any]:
-        if self.log.entries():
-            raise ValueError(f"{self.log.path} already exists: an oracle is initialised once per data set")
         if not 0.05 <= holdout <= 0.5:
             raise ValueError(f"holdout must be between 0.05 and 0.5, got {holdout}")
         if budget < 1 or threshold <= 0 or sigma < 0:
             raise ValueError("budget must be >= 1, threshold > 0 and sigma >= 0")
-        return self.log.append({"kind": "init", "data": _data_id(df), "bars": len(df), "holdout": holdout, "budget": budget, "threshold": threshold, "sigma": sigma, "seed": seed})
+        with self.log.lock():
+            if self.log.entries():
+                raise ValueError(f"{self.log.path} already exists: an oracle is initialised once per data set")
+            return self.log.append_locked({"kind": "init", "data": _data_id(df), "bars": len(df), "holdout": holdout, "budget": budget, "threshold": threshold, "sigma": sigma, "seed": seed})
 
     def _state(self) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         chain = self.log.check()
@@ -61,26 +62,29 @@ class HoldoutOracle:
 
     def query(self, df: pd.DataFrame, strategy: Any, *, source: str | None = None) -> dict[str, Any]:
         """Ask whether ``strategy``'s hold-out result is consistent with its training result."""
-        init, queries = self._state()
+        init, _ = self._state()
         if _data_id(df) != init["data"] or len(df) != init["bars"]:
             raise ValueError("this is not the data the oracle was initialised on")
         rets, ppy, src = strategy_returns(df, strategy)
         variant = variant_id(source or src)
-        for q in queries:
-            if variant is not None and q.get("variant") == variant:
-                return {**q["answer"], "repeated": True, "budget_left": self.status()["budget_left"]}
-        left = self.status()["budget_left"]
-        if left <= 0:
-            raise ValueError("the hold-out is used up: every unit of budget was spent on a disagreement; collect new data")
-        cut = int(rets.size * (1.0 - init["holdout"]))
-        train, hold = annualized_sharpe(rets[:cut], ppy), annualized_sharpe(rets[cut:], ppy)
-        rng = np.random.default_rng(int(hashlib.sha256(f"{init['seed']}:{len(queries)}".encode()).hexdigest()[:8], 16))
-        noisy = abs(train - hold) > init["threshold"] + rng.laplace(0.0, 2.0 * init["sigma"])
-        if noisy:
-            answer = {"consistent": False, "value": round(float(hold + rng.laplace(0.0, init["sigma"])), 3), "kind": "noisy hold-out Sharpe"}
-        else:
-            answer = {"consistent": True, "value": round(float(train), 3), "kind": "training Sharpe (the hold-out agrees within the tolerance)"}
-        self.log.append({"kind": "query", "variant": variant, "spent": bool(noisy), "answer": answer})
+        # The budget is read and spent under one lock: two queries at once cannot both use the last unit.
+        with self.log.lock():
+            init, queries = self._state()
+            left = self.status()["budget_left"]
+            for q in queries:
+                if variant is not None and q.get("variant") == variant:
+                    return {**q["answer"], "repeated": True, "budget_left": left}
+            if left <= 0:
+                raise ValueError("the hold-out is used up: every unit of budget was spent on a disagreement; collect new data")
+            cut = int(rets.size * (1.0 - init["holdout"]))
+            train, hold = annualized_sharpe(rets[:cut], ppy), annualized_sharpe(rets[cut:], ppy)
+            rng = np.random.default_rng(int(hashlib.sha256(f"{init['seed']}:{len(queries)}".encode()).hexdigest()[:8], 16))
+            noisy = abs(train - hold) > init["threshold"] + rng.laplace(0.0, 2.0 * init["sigma"])
+            if noisy:
+                answer = {"consistent": False, "value": round(float(hold + rng.laplace(0.0, init["sigma"])), 3), "kind": "noisy hold-out Sharpe"}
+            else:
+                answer = {"consistent": True, "value": round(float(train), 3), "kind": "training Sharpe (the hold-out agrees within the tolerance)"}
+            self.log.append_locked({"kind": "query", "variant": variant, "spent": bool(noisy), "answer": answer})
         return {**answer, "repeated": False, "budget_left": left - int(noisy)}
 
 

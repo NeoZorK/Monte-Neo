@@ -1,17 +1,20 @@
 """Does the result depend on the day (phase) the portfolio is rebalanced?
 
-A strategy that rebalances every ``k`` bars is one of ``k`` equally valid versions: the same decisions, taken on a
+A strategy that rebalances every ``k`` bars is one of ``k`` equally valid versions: the same rule, applied on a
 different weekday. If one phase earns and another loses, the result is the luck of the calendar. The test delays the
-positions by ``p = 0..k-1`` bars (for a signal that changes only on rebalance bars this is exactly a shift of the
-rebalance phase), re-runs the backtest with the same costs, and reports the **worst phase as the headline** next to the
+positions by ``p = 0..k-1`` bars (the verifier sees positions, not the rule, so a delayed phase trades on a decision that
+is ``p`` bars old instead of a fresh one), re-runs the backtest with the same costs, and reports the **worst phase as the headline** next to the
 mean and the spread. Averaging over phases (staggered tranches) is the standard remedy (see the repair catalogue, R7).
 
 The cadence ``k`` is the dominant gap between bars where the positions change (taken when at least half of the gaps are
-equal); pass ``rebalance_every`` to set it. Strategies that trade at irregular times, or every bar, are skipped.
+equal). A rule that looks at the market every ``k`` bars but often keeps its position has gaps of ``k, 2k, 3k...``: then
+``k`` is the largest number that divides at least 90% of the gaps, if chance alone would hardly ever do that. Pass
+``rebalance_every`` to set it. Strategies that trade at irregular times, or every bar, are skipped.
 """
 
 from __future__ import annotations
 
+from math import exp, log
 from typing import Any
 
 import numpy as np
@@ -24,6 +27,24 @@ from monte_neo.verify.engine import total_return as _total_return
 MAX_PHASES = 12
 SPREAD_WARN = 0.5  # (best - worst) over |mean| above this is a calendar effect
 MIN_CHANGES = 6
+MIN_MULTIPLES = 0.9  # share of gaps that must be multiples of a sparse cadence
+MAX_CHANCE = 1e-4  # probability that irregular gaps share a divisor this often, over all divisors tried
+
+
+def _sparse_cadence(gaps: np.ndarray) -> int | None:
+    """The largest ``k`` that divides nearly all gaps, unless unrelated gaps would do so by chance."""
+    n, top = int(gaps.size), int(gaps.max())
+    for k in range(top, 1, -1):
+        hits = int(np.count_nonzero(gaps % k == 0))
+        if hits < MIN_MULTIPLES * n:
+            continue
+        share, by_chance = hits / n, 1 / k
+        # Chernoff bound on "at least this share of unrelated gaps is divisible by k"
+        distance = share * log(share / by_chance) + ((1 - share) * log((1 - share) / (1 - by_chance)) if hits < n else 0.0)
+        chance = exp(-n * distance)
+        if chance * (top - 1) < MAX_CHANCE:
+            return k
+    return None
 
 
 def detect_cadence(signals: np.ndarray) -> int | None:
@@ -35,9 +56,9 @@ def detect_cadence(signals: np.ndarray) -> int | None:
         return None
     gaps = np.diff(changed)
     k = int(np.bincount(gaps).argmax())
-    if k < 2 or float(np.mean(gaps == k)) < 0.5:
-        return None
-    return k
+    if k >= 2 and float(np.mean(gaps == k)) >= 0.5:
+        return k
+    return _sparse_cadence(gaps)
 
 
 def rebalance_phase_row(
