@@ -5,6 +5,11 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+### Changed
+
+- `rebalance_timing_luck` names the offset of the worst and the best phase in its summary, so one phase can be re-run by delaying the
+  positions by that many bars. All offsets were already in `details.phases`.
+
 ## [v0.61.2] — 2026-12-29
 
 Patch release: two fixes in `verify` and in the record files. A reader's question about the weekday spread led to the first one.

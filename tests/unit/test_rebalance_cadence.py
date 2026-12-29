@@ -6,6 +6,8 @@ import numpy as np
 import pytest
 
 from monte_neo.backtest.model import ExecutionModel
+from monte_neo.verify.costs import delay_signals
+from monte_neo.verify.engine import total_return
 from monte_neo.verify.rebalance_phase import detect_cadence, rebalance_phase_row
 
 
@@ -47,3 +49,14 @@ def test_irregular_and_every_bar_trading_have_no_cadence() -> None:
 def test_thousands_of_changes_do_not_overflow() -> None:
     flips = np.random.default_rng(1).random(10_000) < 0.4  # looked at every 6 bars, about 4,000 changes
     assert detect_cadence(np.repeat(np.cumsum(flips) % 2, 6).astype(float)) == 6
+
+
+def test_summary_names_the_worst_and_best_offset_and_they_can_be_repeated() -> None:
+    close, pos = _weekly_rule(seed=1)  # a path on which the rule earns money
+    ohlc = {c: close for c in ("open", "high", "low", "close")}
+    row = rebalance_phase_row(ohlc, pos, ExecutionModel())
+    phases = row["details"]["phases"]
+    worst, best = min(phases, key=phases.__getitem__), max(phases, key=phases.__getitem__)
+    assert f"(offset {worst})" in row["summary"] and f"(offset {best})" in row["summary"]
+    again = total_return(ohlc, delay_signals(pos, int(worst)), ExecutionModel())
+    assert again == pytest.approx(row["details"]["worst_return"])

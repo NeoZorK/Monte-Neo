@@ -86,7 +86,9 @@ def rebalance_phase_row(
     if rets[0] <= 0.0:
         return check("rebalance_timing_luck", "statistics", "skip", "not profitable at the original rebalance phase", det)
     spread = (best - worst) / max(abs(mean), 1e-12)
-    text = f"{len(phases)} rebalance phases of {k} bars: worst {worst:+.1%}, mean {mean:+.1%}, best {best:+.1%}"
+    low, high = min(rets, key=rets.__getitem__), max(rets, key=rets.__getitem__)
+    text = (f"{len(phases)} rebalance phases of {k} bars: worst {worst:+.1%} (offset {low}), mean {mean:+.1%}, "
+            f"best {best:+.1%} (offset {high}); offset = bars of delay from your schedule")
     if worst <= 0.0:
         return check("rebalance_timing_luck", "statistics", "warn", "the result is the luck of the rebalance day: " + text, det)
     if spread > SPREAD_WARN:
