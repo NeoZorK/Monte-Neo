@@ -500,6 +500,8 @@ class Lab:
         except OSError:
             print("another lab.py is already running for this folder (flock); only one instance is allowed")
             return 3
+        for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):  # before the pid is visible; SIGHUP: terminal closed
+            signal.signal(s, lambda n, _f: setattr(self, "sig", n))
         lockf.seek(0)
         lockf.truncate()
         lockf.write(str(os.getpid()))
@@ -507,8 +509,6 @@ class Lab:
         self.adopt_orphans()
         if self.dry and not self.data_ready():
             make_stubs(self.home)
-        for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):  # SIGHUP: the terminal window was closed
-            signal.signal(s, lambda n, _f: setattr(self, "sig", n))
         fd, old = None, None
         if not plain:
             import termios
