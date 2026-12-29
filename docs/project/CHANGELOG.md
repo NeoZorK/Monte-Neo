@@ -5,6 +5,10 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+## [v0.61.1] — 2026-12-29
+
+Patch release. Only `monte-neo alpha` reports of crypto and intraday panels change; `verify` is not affected.
+
 ### Fixed
 
 - Alpha validator: bars per year are measured from the panel dates through one rule for every check. Until now the deflated Sharpe,
