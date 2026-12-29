@@ -5,6 +5,10 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+## [v0.61.2] — 2026-12-29
+
+Patch release: two fixes in `verify` and in the record files. A reader's question about the weekday spread led to the first one.
+
 ### Fixed
 
 - Rebalance day (`rebalance_timing_luck` in `verify`): a rule that looks at the market every `k` bars but often keeps its position

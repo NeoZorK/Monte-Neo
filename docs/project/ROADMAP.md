@@ -21,6 +21,10 @@ strategy submissions and feedback are welcome. Unchecked items under "Frozen ide
 - [ ] Strategy registry: every record carries the drawdown timing test, so strategies can be compared on one number
 - [ ] Your ideas: tell us in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions/categories/ideas)
 
+## v0.61.2 — patch (2026-12-29)
+- [x] The rebalance-day check finds the cadence of a weekly rule that often keeps its position
+- [x] Record files (pre-registrations, sealed hold-out, oracle, history, research) are safe with several writers
+
 ## v0.61.1 — patch (2026-12-29)
 - [x] `alpha`: bars per year are measured from the dates by one rule for every check (365 for daily crypto, not 252)
 

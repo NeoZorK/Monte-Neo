@@ -16,7 +16,7 @@ monte-neo --version
 python -c "import monte_neo; print(monte_neo.__version__)"
 ```
 
-Current release: **v0.61.1** (v0.61.0 plus a fix: alpha reports of crypto and intraday panels count the right number of bars per year) on [PyPI](https://pypi.org/project/monte-neo/).
+Current release: **v0.61.2** (v0.61.1 plus fixes: parallel writers no longer break the record files, and the rebalance-day check no longer skips weekly rules that keep their position) on [PyPI](https://pypi.org/project/monte-neo/).
 
 Docs site: [neozork.github.io/Monte-Neo](https://neozork.github.io/Monte-Neo/).
 
@@ -90,7 +90,7 @@ Safe rehearsal:
 # download the wheel only from TestPyPI, install without resolving deps there
 pip download --no-deps -d /tmp/mn-wheels \
   --index-url https://test.pypi.org/simple/ \
-  monte-neo==0.61.1
+  monte-neo==0.61.2
 pip install --no-deps /tmp/mn-wheels/monte_neo-*.whl
 # runtime deps still come from real PyPI:
 pip install numpy pandas pyarrow numba rich questionary prompt-toolkit pyyaml python-dotenv pybind11
