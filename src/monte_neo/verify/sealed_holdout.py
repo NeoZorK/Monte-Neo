@@ -62,8 +62,11 @@ class SealedHoldout:
             col = _stamps(df)
             if not bool((col >= (pd.Timestamp(cut) if pd.api.types.is_datetime64_any_dtype(col) else int(cut))).any()):
                 raise ValueError("the cut leaves no sealed bars")
-        return self.log.append({"kind": "freeze", "data": _data_id(df), "bars": len(df), "variant": variant_id(source), "cut": str(cut),
-                                "fraction": fraction, "n_trials": int(n_trials)})
+        with self.log.lock():
+            if self.log.entries():  # another process froze it since the check above
+                raise ValueError(f"{self.log.path} already holds a freeze: a holdout is sealed once per strategy and data set")
+            return self.log.append_locked({"kind": "freeze", "data": _data_id(df), "bars": len(df), "variant": variant_id(source), "cut": str(cut),
+                                           "fraction": fraction, "n_trials": int(n_trials)})
 
     def _state(self) -> dict[str, Any]:
         chain = self.log.check()

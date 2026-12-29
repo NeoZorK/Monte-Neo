@@ -9,7 +9,7 @@ These rows are part of `verify_strategy` (and `alpha_after_beta` also of `verify
 | `cost_realism` | Are modeled costs below the real spread? | Profit disappears at fee + half-spread: `fail` with real quotes (`quotes_half_spread_bps`), `warn` with the noisy high-low estimate |
 | `regime_stability` | Is the evidence from one regime? | A regime has under 10% of the bars, the strategy loses in a regime holding 20% or more, or one regime earns over 90% of the profit |
 
-| `rebalance_timing_luck` | Does the result depend on the day the portfolio is rebalanced? | The worst phase (delays 0..k-1) loses money, or best-worst exceeds half of the mean; the worst phase is the headline |
+| `rebalance_timing_luck` | Does the result depend on the day the portfolio is rebalanced? The cadence `k` is read from the gaps between trades, also when the rule often keeps its position (gaps of `k`, `2k`, `3k`...); `rebalance_every` sets it by hand | The worst phase (delays 0..k-1) loses money, or best-worst exceeds half of the mean; the worst phase is the headline |
 | `selection_vs_timing_basket` | Is a basket's profit stock selection or market timing? | Over 80% of the mean P&L is net exposure times the equal-weight market, and selection is not significant |
 | `alpha_after_reference` | Alpha after the basket and a reference asset (`reference_symbol`) | Alpha is not significantly positive after both betas |
 
