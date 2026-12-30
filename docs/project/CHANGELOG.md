@@ -5,10 +5,23 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+## [v0.61.3] — 2026-12-30
+
+Patch release: the rebalance-day check in `verify`. A reader pointed out that a sample of offsets was reported as if all had run.
+
+### Fixed
+
+- `rebalance_timing_luck` ran at most 12 evenly spaced offsets, so for a rule that trades every 14 or 21 bars the reported worst case
+  could be better than the true one. On a synthetic series with a 21-bar cadence the sample reported +62.7% as the worst result, and
+  running all 21 offsets gives +57.0%. Every offset is now run up to a cadence of 63 bars.
+- Above 63 bars 12 offsets are still sampled. The summary now says how many of `k` were tried, and `details.sampled` is `true`.
+
+The verdict does not change, but the row can move between pass and warn for a cadence of 13 to 63 bars, and ARL 7 reads this row.
+
 ### Changed
 
 - `rebalance_timing_luck` names the offset of the worst and the best phase in its summary, so one phase can be re-run by delaying the
-  positions by that many bars. All offsets were already in `details.phases`.
+  positions by that many bars. All offsets that were run are in `details.phases`.
 
 ## [v0.61.2] — 2026-12-29
 

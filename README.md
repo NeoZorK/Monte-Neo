@@ -11,7 +11,7 @@
   Catch look-ahead bias, hidden trading costs and overfitting before a backtest reaches your money.
 </p>
 
-> **Status: stable and maintained (v0.61.2).** Monte-Neo is the open reference implementation of the Alpha Readiness
+> **Status: stable and maintained (v0.61.3).** Monte-Neo is the open reference implementation of the Alpha Readiness
 > Level (ARL) standard. Re-run any strategy of the open catalog with `monte-neo registry try`,
 > [submit your own](https://github.com/Protocolith/trading-strategy-registry/issues/new?template=submit-strategy.yml),
 > or tell us what you found in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions).
@@ -541,7 +541,7 @@ MCP tools (28): `verify_strategy`, `verify_grid`, `verify_quotes`, `audit_fills`
 ## GitHub Action
 
 ```yaml
-- uses: NeoZorK/Monte-Neo@v0.61.2
+- uses: NeoZorK/Monte-Neo@v0.61.3
   with:
     ohlcv: data/btc_1h.csv
     strategy: strategies/momentum.py

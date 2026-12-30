@@ -144,7 +144,7 @@ def test_phase_row_edges() -> None:
         rebalance_phase_row(ohlc, sig, m, 1)
     assert rebalance_phase_row(ohlc, np.zeros(600), m, 5)["status"] == "skip"  # not profitable at phase 0
     spread = rebalance_phase_row(ohlc, np.where(np.arange(600) % 5 == 0, 1.0, 0.0), ExecutionModel(commission_bps=0, slippage_bps=0, warmup_bars=0, side_mode="long_flat"), 20)
-    assert spread["details"]["k"] == 20 and len(spread["details"]["phases"]) <= 12
+    assert spread["details"]["k"] == 20 and len(spread["details"]["phases"]) == 20
 
 
 def test_phase_spread_warning_without_losing_phase() -> None:

@@ -60,3 +60,28 @@ def test_summary_names_the_worst_and_best_offset_and_they_can_be_repeated() -> N
     assert f"(offset {worst})" in row["summary"] and f"(offset {best})" in row["summary"]
     again = total_return(ohlc, delay_signals(pos, int(worst)), ExecutionModel())
     assert again == pytest.approx(row["details"]["worst_return"])
+
+
+def _drifting(n: int = 2000) -> dict[str, np.ndarray]:
+    close = 100 * np.exp(np.cumsum(np.random.default_rng(1).normal(0.0006, 0.01, n)))
+    open_ = np.concatenate([[close[0]], close[:-1]])
+    return {"open": open_, "high": np.maximum(open_, close), "low": np.minimum(open_, close), "close": close}
+
+
+def test_every_offset_of_a_monthly_rule_is_run_and_the_worst_is_the_true_one() -> None:
+    ohlc = _drifting()
+    pos = np.where(np.arange(2000) // 21 % 2 == 0, 1.0, 0.5)
+    row = rebalance_phase_row(ohlc, pos, ExecutionModel())
+    truth = [float(total_return(ohlc, delay_signals(pos, p), ExecutionModel())) for p in range(21)]
+    assert row["details"]["k"] == 21 and row["details"]["sampled"] is False
+    assert row["details"]["worst_return"] == pytest.approx(min(truth)) and row["details"]["best_return"] == pytest.approx(max(truth))
+    sample = {int(round(x)) for x in np.linspace(0, 20, 12)}
+    assert int(np.argmin(truth)) not in sample  # twelve evenly spaced offsets would have missed the worst one
+    assert "all 21 rebalance offsets" in row["summary"]
+
+
+@pytest.mark.parametrize(("k", "tried", "text"), [(63, 63, "all 63 rebalance offsets"), (64, 12, "12 of 64 rebalance offsets")])
+def test_a_long_cadence_is_sampled_and_the_summary_says_so(k: int, tried: int, text: str) -> None:
+    row = rebalance_phase_row(_drifting(), np.where(np.arange(2000) // k % 2 == 0, 1.0, 0.5), ExecutionModel(), k)
+    assert len(row["details"]["phases"]) == tried and row["details"]["sampled"] is (tried < k)
+    assert text in row["summary"]
