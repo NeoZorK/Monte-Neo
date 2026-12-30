@@ -1,6 +1,6 @@
 # All commands
 
-Every command of `monte-neo`, with its options as printed by `--help` (version 0.61.2).
+Every command of `monte-neo`, with its options as printed by `--help` (version 0.61.3).
 
 | Command | What it does |
 |---|---|

@@ -21,6 +21,9 @@ strategy submissions and feedback are welcome. Unchecked items under "Frozen ide
 - [ ] Strategy registry: every record carries the drawdown timing test, so strategies can be compared on one number
 - [ ] Your ideas: tell us in [Discussions](https://github.com/NeoZorK/Monte-Neo/discussions/categories/ideas)
 
+## v0.61.3 — patch (2026-12-30)
+- [x] The rebalance-day check runs every offset up to a cadence of 63 bars, names the worst and the best one, and says when it samples
+
 ## v0.61.2 — patch (2026-12-29)
 - [x] The rebalance-day check finds the cadence of a weekly rule that often keeps its position
 - [x] Record files (pre-registrations, sealed hold-out, oracle, history, research) are safe with several writers

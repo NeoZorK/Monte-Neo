@@ -16,7 +16,7 @@ monte-neo --version
 python -c "import monte_neo; print(monte_neo.__version__)"
 ```
 
-Current release: **v0.61.2** (v0.61.1 plus fixes: parallel writers no longer break the record files, and the rebalance-day check no longer skips weekly rules that keep their position) on [PyPI](https://pypi.org/project/monte-neo/).
+Current release: **v0.61.3** (v0.61.2 plus one fix: the rebalance-day check runs every offset of a rule that trades up to every 63 bars, and says so when it only samples) on [PyPI](https://pypi.org/project/monte-neo/).
 
 Docs site: [neozork.github.io/Monte-Neo](https://neozork.github.io/Monte-Neo/).
 
@@ -90,7 +90,7 @@ Safe rehearsal:
 # download the wheel only from TestPyPI, install without resolving deps there
 pip download --no-deps -d /tmp/mn-wheels \
   --index-url https://test.pypi.org/simple/ \
-  monte-neo==0.61.2
+  monte-neo==0.61.3
 pip install --no-deps /tmp/mn-wheels/monte_neo-*.whl
 # runtime deps still come from real PyPI:
 pip install numpy pandas pyarrow numba rich questionary prompt-toolkit pyyaml python-dotenv pybind11
