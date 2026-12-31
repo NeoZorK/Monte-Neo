@@ -39,7 +39,7 @@ def test_base_dependencies_leave_out_research_packages() -> None:
     for name in ("pyarrow", "questionary", "prompt-toolkit", "python-dotenv", "pybind11", "pyyaml"):
         assert name not in base
         assert any(dep.startswith(name) for dep in project["optional-dependencies"]["research"])
-    assert project["optional-dependencies"]["parquet"] == ["pyarrow>=23.0.1"]
+    assert project["optional-dependencies"]["parquet"] == ["pyarrow>=26.0.1"]
 
 
 def test_numba_is_optional_off_cpython_and_has_a_fast_extra() -> None:
