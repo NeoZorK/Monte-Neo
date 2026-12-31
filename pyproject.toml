@@ -54,11 +54,11 @@ fast = [
 ]
 # Read .parquet tables (about 150 MB)
 parquet = [
-    "pyarrow>=23.0.1",
+    "pyarrow>=26.0.1",
 ]
 # Interactive research CLI (`monte-neo` without a command), data storage, native build
 research = [
-    "pyarrow>=23.0.1",
+    "pyarrow>=26.0.1",
     "questionary>=2.0",
     "prompt-toolkit>=3.0",
     "pyyaml>=6.0",
@@ -83,7 +83,7 @@ plot = [
 data = [
     "binance-connector>=3.12.0",
     # parquet inputs (verify, doctor, alpha) need a parquet engine
-    "pyarrow>=23.0.1",
+    "pyarrow>=26.0.1",
 ]
 ml = [
     "scikit-learn>=1.9.0",
@@ -99,7 +99,7 @@ server = [
 ]
 # Back-compat kitchen sink for local/dev parity with pre-0.16 installs
 full = [
-    "pyarrow>=23.0.1",
+    "pyarrow>=26.0.1",
     "questionary>=2.0",
     "prompt-toolkit>=3.0",
     "pyyaml>=6.0",
@@ -125,7 +125,7 @@ full = [
     "psycopg2-binary>=2.9.12",
 ]
 dev = [
-    "pyarrow>=23.0.1",
+    "pyarrow>=26.0.1",
     "questionary>=2.0",
     "prompt-toolkit>=3.0",
     "pyyaml>=6.0",
@@ -167,7 +167,7 @@ Documentation = "https://neozork.github.io/Monte-Neo/"
 
 [dependency-groups]
 dev = [
-    "pyarrow>=23.0.1",
+    "pyarrow>=26.0.1",
     "questionary>=2.0",
     "prompt-toolkit>=3.0",
     "pyyaml>=6.0",

@@ -34,7 +34,7 @@ Extremeley fast Python package manager and project manager. Replaces `pip`, `pip
 |---------|---------|---------|
 | `numpy` | >=1.24 | Numerical computing |
 | `pandas` | >=2.0 | Data manipulation |
-| `pyarrow` | >=14.0 | Parquet I/O |
+| `pyarrow` | >=26.0.1 | Parquet I/O |
 | `numba` | >=0.58 | JIT compilation (Fallback) |
 | `mlx` | >=0.11 | GPU acceleration (Apple Silicon) |
 | `pybind11`| >=2.10 | C++ Python bindings |

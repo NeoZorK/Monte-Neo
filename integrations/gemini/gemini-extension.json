@@ -1,6 +1,6 @@
 {
   "name": "monte-neo",
-  "version": "0.61.3",
+  "version": "0.61.4",
   "description": "Independent verifier for trading-strategy backtests (look-ahead, costs, Deflated Sharpe).",
   "contextFileName": "GEMINI.md",
   "mcpServers": {

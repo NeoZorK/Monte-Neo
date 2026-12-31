@@ -5,6 +5,17 @@ Version source of truth: `src/monte_neo/_version.py`.
 
 ## [Unreleased]
 
+## [v0.61.4] — 2026-12-31
+
+Patch release: one dependency floor. No change in any check, verdict or number.
+
+### Security
+
+- The `parquet`, `research`, `data`, `full` and `dev` extras now need `pyarrow>=26.0.1` (was `>=23.0.1`). Versions before 26.0.1 bundle a
+  Brotli decoder with a critical out-of-bounds write (GHSA-9v8h-qqgm-4m35), and a crafted Parquet file can carry a Brotli stream. The base
+  install does not include `pyarrow`. If it is already installed, run `pip install -U 'monte-neo[parquet]'`.
+- `pyarrow` 25.0.1 to 26.0.1 in `scripts/requirements/frameworks.txt` (hash-locked), checked with the tests against the real frameworks.
+
 ## [v0.61.3] — 2026-12-30
 
 Patch release: the rebalance-day check in `verify`. A reader pointed out that a sample of offsets was reported as if all had run.

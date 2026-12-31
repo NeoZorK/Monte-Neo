@@ -13,8 +13,8 @@ authors:
     given-names: "Rostyslav"
     orcid: "https://orcid.org/0009-0000-3773-5789"
     website: "https://github.com/NeoZorK"
-version: "0.61.3"
-date-released: "2026-12-30"
+version: "0.61.4"
+date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/NeoZorK/Monte-Neo"
 url: "https://neozork.github.io/Monte-Neo/"

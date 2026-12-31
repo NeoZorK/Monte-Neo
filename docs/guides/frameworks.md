@@ -99,7 +99,7 @@ fits, shuffled splits, ...):
 ```yaml
 repos:
   - repo: https://github.com/NeoZorK/Monte-Neo
-    rev: v0.61.3
+    rev: v0.61.4
     hooks:
       - id: monte-neo-lint
 ```
